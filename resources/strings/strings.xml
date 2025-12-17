@@ -1,0 +1,22 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <string id="AppName">sudal_1</string>
+
+    <string id="BackgroundColorTitle">Background Color</string>
+    <string id="ForegroundColorTitle">Foreground Color</string>
+    <string id="MilitaryFormatTitle">Military Format for 24 Hour Time</string>
+
+    <string id="ColorBlack">Black</string>
+    <string id="ColorWhite">White</string>
+    <string id="ColorMorandiBlue">Haze Blue</string>
+    <string id="ColorMorandiGreen">Sage Green</string>
+    <string id="ColorMorandiPink">Dusty Rose</string>
+    <string id="ColorMorandiYellow">Ochre</string>
+    <string id="ColorMorandiPurple">Lavender Grey</string>
+    <string id="ColorMorandiGrey">Warm Grey</string>
+
+    <string id="DotShapeTitle">Dot Shape</string>
+    <string id="ShapeCircle">Circle</string>
+    <string id="ShapeSquare">Square</string>
+
+</strings>

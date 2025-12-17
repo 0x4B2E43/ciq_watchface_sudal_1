@@ -1,0 +1,35 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <setting propertyKey="@Properties.BackgroundColor" title="@Strings.BackgroundColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0x000000">@Strings.ColorBlack</listEntry>
+            <listEntry value="0xFFFFFF">@Strings.ColorWhite</listEntry>
+            <listEntry value="0xA9A9A9">@Strings.ColorMorandiGrey</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.ForegroundColor" title="@Strings.ForegroundColorTitle">
+        <settingConfig type="list">
+            <listEntry value="0xFFFFFF">@Strings.ColorWhite</listEntry>
+            <listEntry value="0x000000">@Strings.ColorBlack</listEntry>
+            <listEntry value="0x6A8493">@Strings.ColorMorandiBlue</listEntry>
+            <listEntry value="0x8FA691">@Strings.ColorMorandiGreen</listEntry>
+            <listEntry value="0xBC8F8F">@Strings.ColorMorandiPink</listEntry>
+            <listEntry value="0xD4C4A8">@Strings.ColorMorandiYellow</listEntry>
+            <listEntry value="0xB6A6CA">@Strings.ColorMorandiPurple</listEntry>
+            <listEntry value="0xA9A9A9">@Strings.ColorMorandiGrey</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.UseMilitaryFormat" title="@Strings.MilitaryFormatTitle">
+        <settingConfig type="boolean" />
+    </setting>
+
+    <setting propertyKey="@Properties.DotShape" title="@Strings.DotShapeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ShapeCircle</listEntry>
+            <listEntry value="1">@Strings.ShapeSquare</listEntry>
+        </settingConfig>
+    </setting>
+
+</settings>
