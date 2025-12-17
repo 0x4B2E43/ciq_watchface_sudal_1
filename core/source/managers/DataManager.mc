@@ -6,11 +6,12 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Weather;
 
-class DataManager {
-    static var INSTANCE as DataManager?;
+module Core {
+    class DataManager {
+        static var INSTANCE as DataManager?;
 
-    // --- Health & Fitness ---
-    public var heartRate as Number = 0;
+        // --- Health & Fitness ---
+        public var heartRate as Number = 0;
     public var steps as Number = 0;
     public var calories as Number = 0;
     public var distance as Float = 0.0f; // Meters
@@ -116,4 +117,5 @@ class DataManager {
             info.day
         ]);
     }
+}
 }

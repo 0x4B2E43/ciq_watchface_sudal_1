@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" type="barrel">
+    <iq:application entry="Core" id="a1b2c3d4-e5f6-7890-1234-567890abcdef" name="Core" launcherIcon="@Drawables.LauncherIcon" minApiLevel="4.0.0" version="0.0.1">
+        <iq:products>
+            <iq:product id="fr245m"/>
+        </iq:products>
+        <iq:permissions/>
+        <iq:languages/>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

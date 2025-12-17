@@ -3,10 +3,11 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// Use Module + Variables or Singleton Class.
-// In Monkey C, Module variable access is usually slightly faster and uses less memory than Singleton instance.
-// However, for structural clarity, we use a simple Class and ensure it is instantiated only once.
-class SettingsManager {
+module Core {
+    // Use Module + Variables or Singleton Class.
+    // In Monkey C, Module variable access is usually slightly faster and uses less memory than Singleton instance.
+    // However, for structural clarity, we use a simple Class and ensure it is instantiated only once.
+    class SettingsManager {
     // Static instance for global access.
     static var INSTANCE as SettingsManager?;
 
@@ -43,4 +44,5 @@ class SettingsManager {
             // Fallback defaults
         }
     }
+}
 }

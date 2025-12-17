@@ -152,14 +152,23 @@ class DotMatrix {
     var _color as Number = Graphics.COLOR_GREEN;
     var _shape as Number = 0; // 0: Circle, 1: Square
 
+    // Cache: { sizeKey => { charKey => BufferedBitmap } }
+    // sizeKey = (dotSize << 8) | spacing
+    // charKey = Number (0-9) or Char ('A')
+    private var _cache as Dictionary<Number, Dictionary<Number, BufferedBitmap>> = {};
+
     function initialize(dotSize as Number, spacing as Number, color as Number) {
         _dotSize = dotSize;
         _spacing = spacing;
         _color = color;
+        _cache = {};
     }
 
     function setColor(color as Number) as Void {
-        _color = color;
+        if (_color != color) {
+            _color = color;
+            _cache = {}; // Clear cache on color change
+        }
     }
 
     function setSize(dotSize as Number, spacing as Number) as Void {
@@ -168,7 +177,100 @@ class DotMatrix {
     }
 
     function setShape(shape as Number) as Void {
-        _shape = shape;
+        if (_shape != shape) {
+            _shape = shape;
+            _cache = {}; // Clear cache on shape change
+        }
+    }
+
+    // Helper to get or create a cached bitmap for a character/digit
+    // key: The character (Char) or digit (Number) to draw
+    // isDigit: true if 'key' is an index into PATTERNS, false if 'key' is a key in LETTERS
+    private function getCachedBitmap(key as Number or Char, isDigit as Boolean) as BufferedBitmap? {
+        var sizeKey = (_dotSize << 8) | _spacing;
+        
+        var sizeCache = _cache[sizeKey];
+        if (sizeCache == null) {
+            sizeCache = {};
+            _cache[sizeKey] = sizeCache;
+        }
+
+        // Cast key to Number for dictionary key consistency
+        var dictKey = key;
+        if (key instanceof Char) {
+            dictKey = key.toNumber();
+        }
+
+        var bitmap = sizeCache[dictKey];
+        if (bitmap != null) {
+            return bitmap;
+        }
+
+        // Cache miss: Create bitmap
+        var pattern = null;
+        if (isDigit) {
+            if (key instanceof Number && key >= 0 && key <= 9) {
+                pattern = PATTERNS[key];
+            }
+        } else {
+            // Handle Char
+            if (LETTERS.hasKey(key)) {
+                pattern = LETTERS[key];
+            }
+        }
+
+        if (pattern == null) { return null; }
+
+        var rows = 7;
+        var cols = 5;
+        var width = cols * (_dotSize + _spacing);
+        var height = rows * (_dotSize + _spacing);
+
+        // Create BufferedBitmap
+        // Note: In CIQ 4.0+, createBufferedBitmap is preferred. 
+        // For compatibility with older devices, we might use 'new BufferedBitmap'.
+        // Since minApi is 5.2.0, we use createBufferedBitmap or new BufferedBitmap with options.
+        var bbOptions = {
+            :width => width,
+            :height => height
+        };
+
+        if (Graphics has :createBufferedBitmap) {
+            bitmap = Graphics.createBufferedBitmap(bbOptions).get();
+        } else {
+            bitmap = new Graphics.BufferedBitmap(bbOptions);
+        }
+
+        var dc = bitmap.getDc();
+        // Clear to transparent (index 0)
+        dc.setColor(Graphics.COLOR_TRANSPARENT, Graphics.COLOR_TRANSPARENT);
+        dc.clear();
+        
+        // Draw dots
+        dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
+        for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+                if (pattern[r][c] == 1) {
+                    if (_shape == 1) {
+                        dc.fillRectangle(
+                            c * (_dotSize + _spacing),
+                            r * (_dotSize + _spacing),
+                            _dotSize,
+                            _dotSize
+                        );
+                    } else {
+                        dc.fillCircle(
+                            c * (_dotSize + _spacing) + _dotSize / 2,
+                            r * (_dotSize + _spacing) + _dotSize / 2,
+                            _dotSize / 2
+                        );
+                    }
+                }
+            }
+        }
+
+        sizeCache[dictKey] = bitmap;
+        return bitmap;
     }
 
     // Draw a single digit at (x, y)
@@ -176,65 +278,103 @@ class DotMatrix {
     function drawDigit(dc as Dc, x as Number, y as Number, digit as Number) as Number {
         if (digit < 0 || digit > 9) { return 0; }
         
-        var pattern = PATTERNS[digit];
-        var rows = 7;
-        var cols = 5;
-
-        dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
-
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                if (pattern[r][c] == 1) {
-                    if (_shape == 1) {
-                        // Square
-                        dc.fillRectangle(
-                            x + c * (_dotSize + _spacing),
-                            y + r * (_dotSize + _spacing),
-                            _dotSize,
-                            _dotSize
-                        );
-                    } else {
-                        // Circle (Default)
-                        dc.fillCircle(
-                            x + c * (_dotSize + _spacing) + _dotSize / 2,
-                            y + r * (_dotSize + _spacing) + _dotSize / 2,
-                            _dotSize / 2
-                        );
-                    }
-                }
-            }
+        var bitmap = getCachedBitmap(digit, true);
+        if (bitmap != null) {
+            dc.drawBitmap(x, y, bitmap);
         }
-        return cols * (_dotSize + _spacing);
+        
+        return 5 * (_dotSize + _spacing);
     }
 
     function drawColon(dc as Dc, x as Number, y as Number) as Number {
-        var rows = 7;
-        dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
-        for (var r = 0; r < rows; r++) {
-            if (COLON_PATTERN[r][0] == 1) {
-                 if (_shape == 1) {
-                    // Square
-                    dc.fillRectangle(
-                        x + (_dotSize + _spacing) / 2 - _dotSize / 2, // Center horizontally
-                        y + r * (_dotSize + _spacing),
-                        _dotSize,
-                        _dotSize
-                    );
-                 } else {
-                    // Circle
-                    dc.fillCircle(
-                        x + (_dotSize + _spacing) / 2, // Center horizontally in the column
-                        y + r * (_dotSize + _spacing) + _dotSize / 2,
-                        _dotSize / 2
-                    );
-                 }
-            }
+        // Colon is special, maybe cache it as key -1 or similar?
+        // Or just draw it manually since it's simple. 
+        // For consistency, let's cache it as key 999 (arbitrary)
+        var sizeKey = (_dotSize << 8) | _spacing;
+        var dictKey = 999;
+        
+        var sizeCache = _cache[sizeKey];
+        if (sizeCache == null) {
+            sizeCache = {};
+            _cache[sizeKey] = sizeCache;
         }
-        return 2 * (_dotSize + _spacing); // Width of colon space
+        
+        var bitmap = sizeCache[dictKey];
+        if (bitmap == null) {
+            // Create Colon Bitmap
+            var rows = 7;
+            var width = 2 * (_dotSize + _spacing); // Colon width
+            var height = rows * (_dotSize + _spacing);
+            
+             var bbOptions = {
+                :width => width,
+                :height => height
+            };
+            
+            if (Graphics has :createBufferedBitmap) {
+                bitmap = Graphics.createBufferedBitmap(bbOptions).get();
+            } else {
+                bitmap = new Graphics.BufferedBitmap(bbOptions);
+            }
+            
+            var bdc = bitmap.getDc();
+            bdc.setColor(Graphics.COLOR_TRANSPARENT, Graphics.COLOR_TRANSPARENT);
+            bdc.clear();
+            bdc.setColor(_color, Graphics.COLOR_TRANSPARENT);
+            
+            for (var r = 0; r < rows; r++) {
+                if (COLON_PATTERN[r][0] == 1) {
+                     if (_shape == 1) {
+                        bdc.fillRectangle(
+                            (_dotSize + _spacing) / 2 - _dotSize / 2, 
+                            r * (_dotSize + _spacing),
+                            _dotSize,
+                            _dotSize
+                        );
+                     } else {
+                        bdc.fillCircle(
+                            (_dotSize + _spacing) / 2, 
+                            r * (_dotSize + _spacing) + _dotSize / 2,
+                            _dotSize / 2
+                        );
+                     }
+                }
+            }
+            sizeCache[dictKey] = bitmap;
+        }
+        
+        dc.drawBitmap(x, y, bitmap);
+        return 2 * (_dotSize + _spacing); 
     }
 
-    // Draw time string "HH:MM" with optional suffix
-    function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, suffix as String?) as Void {
+    // Calculate width of time string "HH:MM"
+    function getTimeWidth(hours as Number, minutes as Number) as Number {
+        var h1 = hours / 10;
+        var h2 = hours % 10;
+        var m1 = minutes / 10;
+        var m2 = minutes % 10;
+
+        var unit = _dotSize + _spacing;
+        var digitPadding = _dotSize * 2; 
+        var colonWidth = 1 * unit;
+
+        var wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
+        var wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
+        var wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
+        var wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
+        
+        var totalWidth = 0;
+        totalWidth += wH1 + digitPadding;
+        totalWidth += wH2 + digitPadding;
+        totalWidth += colonWidth + digitPadding; // Colon + Padding
+        totalWidth += wM1 + digitPadding;
+        totalWidth += wM2;
+        
+        return totalWidth;
+    }
+
+    // Draw time string "HH:MM"
+    function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number) as Void {
         var h1 = hours / 10;
         var h2 = hours % 10;
         var m1 = minutes / 10;
@@ -250,20 +390,10 @@ class DotMatrix {
         var wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
         var wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
         
-        // Calculate actual width based on whether leading zero is shown
-        var totalWidth = 0;
-        totalWidth += wH1 + digitPadding;
-        totalWidth += wH2 + digitPadding; // H2
-        totalWidth += colonWidth; // Colon
-        totalWidth += wM1 + digitPadding; // M1
-        totalWidth += wM2;                // M2 (No padding after last digit)
+        var totalWidth = getTimeWidth(hours, minutes);
         
-        if (suffix != null) {
-            totalWidth += digitPadding + getTextWidth(suffix);
-        }
-        
-        // Adjust startX to center, with a slight manual offset to the left as requested
-        var startX = x - (totalWidth / 2) - _dotSize;
+        // Adjust startX to center
+        var startX = x - (totalWidth / 2);
         var startY = y - ((7 * unit) / 2) + (_spacing / 2);
 
         var currentX = startX;
@@ -290,12 +420,6 @@ class DotMatrix {
         // Draw M2
         var offsetM2 = (m2 == 1) ? -1 * unit : 0;
         drawDigit(dc, currentX + offsetM2, startY, m2);
-        
-        // Draw Suffix
-        if (suffix != null) {
-            currentX += digitPadding;
-            drawTextAt(dc, currentX, startY, suffix);
-        }
     }
 
     // Helper to get width of text string
@@ -352,25 +476,9 @@ class DotMatrix {
     }
 
     function drawChar(dc as Dc, x as Number, y as Number, char as Char) as Void {
-        var pattern = LETTERS[char];
-        if (pattern == null) { return; }
-        
-        var rows = 7;
-        var cols = 5;
-        var unit = _dotSize + _spacing;
-
-        dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
-
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                if (pattern[r][c] == 1) {
-                    if (_shape == 1) {
-                        dc.fillRectangle(x + c * unit, y + r * unit, _dotSize, _dotSize);
-                    } else {
-                        dc.fillCircle(x + c * unit + _dotSize / 2, y + r * unit + _dotSize / 2, _dotSize / 2);
-                    }
-                }
-            }
+        var bitmap = getCachedBitmap(char, false);
+        if (bitmap != null) {
+            dc.drawBitmap(x, y, bitmap);
         }
     }
 
@@ -380,14 +488,49 @@ class DotMatrix {
         var gap = unit;
         var currentX = x;
         
-        dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
+        // Cache the dash dot
+        // Use a special key for dash, e.g. 998
+        var sizeKey = (_dotSize << 8) | _spacing;
+        var dictKey = 998;
+        
+        var sizeCache = _cache[sizeKey];
+        if (sizeCache == null) {
+            sizeCache = {};
+            _cache[sizeKey] = sizeCache;
+        }
+        
+        var bitmap = sizeCache[dictKey];
+        if (bitmap == null) {
+            // Create Dash Bitmap (1 dot)
+            var bWidth = _dotSize;
+            var bHeight = _dotSize;
+            
+            var bbOptions = {
+                :width => bWidth,
+                :height => bHeight
+            };
+            
+            if (Graphics has :createBufferedBitmap) {
+                bitmap = Graphics.createBufferedBitmap(bbOptions).get();
+            } else {
+                bitmap = new Graphics.BufferedBitmap(bbOptions);
+            }
+            
+            var bdc = bitmap.getDc();
+            bdc.setColor(Graphics.COLOR_TRANSPARENT, Graphics.COLOR_TRANSPARENT);
+            bdc.clear();
+            bdc.setColor(_color, Graphics.COLOR_TRANSPARENT);
+            
+            if (_shape == 1) {
+                bdc.fillRectangle(0, 0, _dotSize, _dotSize);
+            } else {
+                bdc.fillCircle(_dotSize/2, _dotSize/2, _dotSize/2);
+            }
+            sizeCache[dictKey] = bitmap;
+        }
         
         while (currentX < x + width) {
-            if (_shape == 1) {
-                dc.fillRectangle(currentX, y, _dotSize, _dotSize);
-            } else {
-                dc.fillCircle(currentX + _dotSize/2, y + _dotSize/2, _dotSize/2);
-            }
+            dc.drawBitmap(currentX, y, bitmap);
             currentX += dashWidth + gap;
         }
     }
