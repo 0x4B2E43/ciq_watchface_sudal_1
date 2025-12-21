@@ -35,6 +35,9 @@ module Core {
     // --- Time & Date ---
     public var dateString as String = "";
 
+    private var _lastSlowUpdate as Number = 0;
+    private const SLOW_UPDATE_INTERVAL_MS = 5000; // 5 seconds
+
     function initialize() {
     }
 
@@ -47,11 +50,18 @@ module Core {
 
     // Update all data. Call this from View.onUpdate().
     function update() as Void {
+        // High frequency updates (every second in high power mode)
         updateActivityInfo();
         updateActivityMonitor();
-        updateWeather();
-        updateSystemStats();
-        updateDate();
+
+        // Low frequency updates (throttled)
+        var now = System.getTimer();
+        if (_lastSlowUpdate == 0 || now < _lastSlowUpdate || (now - _lastSlowUpdate) > SLOW_UPDATE_INTERVAL_MS) {
+            updateWeather();
+            updateSystemStats();
+            updateDate();
+            _lastSlowUpdate = now;
+        }
     }
 
     // Helper to get Activity.Info (Heart Rate, Altitude, Pressure)

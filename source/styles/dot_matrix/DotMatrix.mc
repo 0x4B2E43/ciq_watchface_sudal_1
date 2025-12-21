@@ -4,176 +4,60 @@ import Toybox.WatchUi;
 
 class DotMatrix {
 
-    // 5x7 Dot Matrix Patterns (0-9)
-    // Each number is an array of 7 rows.
-    // 1 = Dot, 0 = Empty
-    // We use simple arrays for readability, though bitmasks would be more memory efficient.
-    // Given the small size (10 numbers), arrays are fine and easier to edit.
-    static const PATTERNS = [
-        // 0
-        [
-            [0,1,1,1,0],
-            [1,0,0,0,1],
-            [1,0,0,1,1],
-            [1,0,1,0,1],
-            [1,1,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,0]
-        ],
-        // 1
-        [
-            [0,0,1,0,0],
-            [0,1,1,0,0],
-            [0,0,1,0,0],
-            [0,0,1,0,0],
-            [0,0,1,0,0],
-            [0,0,1,0,0],
-            [0,1,1,1,0]
-        ],
-        // 2
-        [
-            [0,1,1,1,0],
-            [1,0,0,0,1],
-            [0,0,0,0,1],
-            [0,0,0,1,0],
-            [0,0,1,0,0],
-            [0,1,0,0,0],
-            [1,1,1,1,1]
-        ],
-        // 3
-        [
-            [0,1,1,1,0],
-            [1,0,0,0,1],
-            [0,0,0,0,1],
-            [0,0,1,1,0],
-            [0,0,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,0]
-        ],
-        // 4
-        [
-            [0,0,0,1,0],
-            [0,0,1,1,0],
-            [0,1,0,1,0],
-            [1,0,0,1,0],
-            [1,1,1,1,1],
-            [0,0,0,1,0],
-            [0,0,0,1,0]
-        ],
-        // 5
-        [
-            [1,1,1,1,1],
-            [1,0,0,0,0],
-            [1,1,1,1,0],
-            [0,0,0,0,1],
-            [0,0,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,0]
-        ],
-        // 6
-        [
-            [0,1,1,1,0],
-            [1,0,0,0,1],
-            [1,0,0,0,0],
-            [1,1,1,1,0],
-            [1,0,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,0]
-        ],
-        // 7
-        [
-            [1,1,1,1,1],
-            [0,0,0,0,1],
-            [0,0,0,1,0],
-            [0,0,1,0,0],
-            [0,1,0,0,0],
-            [0,1,0,0,0],
-            [0,1,0,0,0]
-        ],
-        // 8
-        [
-            [0,1,1,1,0],
-            [1,0,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,0],
-            [1,0,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,0]
-        ],
-        // 9
-        [
-            [0,1,1,1,0],
-            [1,0,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,1],
-            [0,0,0,0,1],
-            [1,0,0,0,1],
-            [0,1,1,1,0]
-        ]
-    ];
-
-    static const COLON_PATTERN = [
-        [0], [1], [0], [0], [0], [1], [0] // Simple 2 dots
-    ];
-
-    // Dictionary of 5x7 patterns for A-Z and %
-    static const LETTERS = {
-        'A' => [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],
-        'B' => [[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0]],
-        'C' => [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,1],[0,1,1,1,0]],
-        'D' => [[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0]],
-        'E' => [[1,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],
-        'F' => [[1,1,1,1,1],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0]],
-        'G' => [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,0],[1,0,1,1,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-        'H' => [[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],
-        'I' => [[0,1,1,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,1,1,1,0]],
-        'J' => [[0,0,0,0,1],[0,0,0,0,1],[0,0,0,0,1],[0,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-        'K' => [[1,0,0,0,1],[1,0,0,1,0],[1,0,1,0,0],[1,1,0,0,0],[1,0,1,0,0],[1,0,0,1,0],[1,0,0,0,1]],
-        'L' => [[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],
-        'M' => [[1,0,0,0,1],[1,1,0,1,1],[1,0,1,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],
-        'N' => [[1,0,0,0,1],[1,1,0,0,1],[1,0,1,0,1],[1,0,0,1,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1]],
-        'O' => [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-        'P' => [[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0]],
-        'Q' => [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,1,0,1],[1,0,0,1,0],[0,1,1,0,1]],
-        'R' => [[1,1,1,1,0],[1,0,0,0,1],[1,0,0,0,1],[1,1,1,1,0],[1,0,1,0,0],[1,0,0,1,0],[1,0,0,0,1]],
-        'S' => [[0,1,1,1,0],[1,0,0,0,1],[1,0,0,0,0],[0,1,1,1,0],[0,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-        'T' => [[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
-        'U' => [[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,1,1,0]],
-        'V' => [[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0]],
-        'W' => [[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[1,0,1,0,1],[1,1,0,1,1],[1,0,0,0,1]],
-        'X' => [[1,0,0,0,1],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1],[1,0,0,0,1]],
-        'Y' => [[1,0,0,0,1],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
-        'Z' => [[1,1,1,1,1],[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[1,0,0,0,0],[1,1,1,1,1]],
-        '%' => [[1,1,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[1,0,0,1,1],[0,0,0,0,0],[0,0,0,0,0]]
-    };
+    // Patterns loaded from JSON
+    static var _patterns as Array<Array<Array<Number>>>?;
+    static var _patternsSmall as Array<Array<Array<Number>>>?;
+    static var _letters as Dictionary?;
+    static var _lettersSmall as Dictionary?;
+    static var _colon as Array<Array<Number>>?;
+    static var _colonSmall as Array<Array<Number>>?;
 
     var _dotSize as Number = 6;
     var _spacing as Number = 2;
     var _color as Number = Graphics.COLOR_GREEN;
     var _shape as Number = 0; // 0: Circle, 1: Square
+    var _isSmallFont as Boolean = false;
 
-    // Cache: { sizeKey => { charKey => BufferedBitmap } }
-    // sizeKey = (dotSize << 8) | spacing
+    // Cache: { color => { sizeKey => { charKey => BufferedBitmap } } }
+    // sizeKey = (dotSize << 8) | spacing | (isSmallFont ? 0x10000 : 0)
     // charKey = Number (0-9) or Char ('A')
-    private var _cache as Dictionary<Number, Dictionary<Number, BufferedBitmap>> = {};
+    private var _cache as Dictionary<Number, Dictionary<Number, Dictionary<Number, BufferedBitmap>>> = {};
 
     function initialize(dotSize as Number, spacing as Number, color as Number) {
         _dotSize = dotSize;
         _spacing = spacing;
         _color = color;
         _cache = {};
+        
+        if (_patterns == null) {
+            loadPatterns();
+        }
+    }
+    
+    private function loadPatterns() as Void {
+        var json = WatchUi.loadResource(Rez.JsonData.DotMatrixPatterns) as Dictionary;
+        _patterns = json["patterns"] as Array<Array<Array<Number>>>;
+        _patternsSmall = json["patternsSmall"] as Array<Array<Array<Number>>>;
+        _letters = json["letters"] as Dictionary;
+        _lettersSmall = json["lettersSmall"] as Dictionary;
+        _colon = json["colon"] as Array<Array<Number>>;
+        _colonSmall = json["colonSmall"] as Array<Array<Number>>;
     }
 
     function setColor(color as Number) as Void {
         if (_color != color) {
             _color = color;
-            _cache = {}; // Clear cache on color change
+            // Cache is now color-aware, so we don't need to clear it
         }
     }
 
     function setSize(dotSize as Number, spacing as Number) as Void {
         _dotSize = dotSize;
         _spacing = spacing;
+    }
+
+    function setSmallFont(isSmall as Boolean) as Void {
+        _isSmallFont = isSmall;
     }
 
     function setShape(shape as Number) as Void {
@@ -188,11 +72,20 @@ class DotMatrix {
     // isDigit: true if 'key' is an index into PATTERNS, false if 'key' is a key in LETTERS
     private function getCachedBitmap(key as Number or Char, isDigit as Boolean) as BufferedBitmap? {
         var sizeKey = (_dotSize << 8) | _spacing;
+        if (_isSmallFont) {
+            sizeKey = sizeKey | 0x10000;
+        }
         
-        var sizeCache = _cache[sizeKey];
+        var colorCache = _cache[_color];
+        if (colorCache == null) {
+            colorCache = {};
+            _cache[_color] = colorCache;
+        }
+
+        var sizeCache = colorCache[sizeKey];
         if (sizeCache == null) {
             sizeCache = {};
-            _cache[sizeKey] = sizeCache;
+            colorCache[sizeKey] = sizeCache;
         }
 
         // Cast key to Number for dictionary key consistency
@@ -210,19 +103,21 @@ class DotMatrix {
         var pattern = null;
         if (isDigit) {
             if (key instanceof Number && key >= 0 && key <= 9) {
-                pattern = PATTERNS[key];
+                pattern = _isSmallFont ? _patternsSmall[key] : _patterns[key];
             }
         } else {
             // Handle Char
-            if (LETTERS.hasKey(key)) {
-                pattern = LETTERS[key];
+            var letters = _isSmallFont ? _lettersSmall : _letters;
+            var keyStr = key.toString();
+            if (letters.hasKey(keyStr)) {
+                pattern = letters[keyStr];
             }
         }
 
         if (pattern == null) { return null; }
 
-        var rows = 7;
-        var cols = 5;
+        var rows = pattern.size();
+        var cols = pattern[0].size();
         var width = cols * (_dotSize + _spacing);
         var height = rows * (_dotSize + _spacing);
 
@@ -283,7 +178,8 @@ class DotMatrix {
             dc.drawBitmap(x, y, bitmap);
         }
         
-        return 5 * (_dotSize + _spacing);
+        var cols = _isSmallFont ? 4 : 5;
+        return cols * (_dotSize + _spacing);
     }
 
     function drawColon(dc as Dc, x as Number, y as Number) as Number {
@@ -291,18 +187,28 @@ class DotMatrix {
         // Or just draw it manually since it's simple. 
         // For consistency, let's cache it as key 999 (arbitrary)
         var sizeKey = (_dotSize << 8) | _spacing;
+        if (_isSmallFont) {
+            sizeKey = sizeKey | 0x10000;
+        }
         var dictKey = 999;
         
-        var sizeCache = _cache[sizeKey];
+        var colorCache = _cache[_color];
+        if (colorCache == null) {
+            colorCache = {};
+            _cache[_color] = colorCache;
+        }
+
+        var sizeCache = colorCache[sizeKey];
         if (sizeCache == null) {
             sizeCache = {};
-            _cache[sizeKey] = sizeCache;
+            colorCache[sizeKey] = sizeCache;
         }
         
         var bitmap = sizeCache[dictKey];
         if (bitmap == null) {
             // Create Colon Bitmap
-            var rows = 7;
+            var pattern = _isSmallFont ? _colonSmall : _colon;
+            var rows = pattern.size();
             var width = 2 * (_dotSize + _spacing); // Colon width
             var height = rows * (_dotSize + _spacing);
             
@@ -323,7 +229,7 @@ class DotMatrix {
             bdc.setColor(_color, Graphics.COLOR_TRANSPARENT);
             
             for (var r = 0; r < rows; r++) {
-                if (COLON_PATTERN[r][0] == 1) {
+                if (pattern[r][0] == 1) {
                      if (_shape == 1) {
                         bdc.fillRectangle(
                             (_dotSize + _spacing) / 2 - _dotSize / 2, 
@@ -358,10 +264,24 @@ class DotMatrix {
         var digitPadding = _dotSize * 2; 
         var colonWidth = 1 * unit;
 
-        var wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
-        var wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
-        var wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
-        var wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
+        var wH1 = 0;
+        var wH2 = 0;
+        var wM1 = 0;
+        var wM2 = 0;
+
+        if (_isSmallFont) {
+            // Small font: All digits are 4 wide
+            wH1 = 4 * unit;
+            wH2 = 4 * unit;
+            wM1 = 4 * unit;
+            wM2 = 4 * unit;
+        } else {
+            // Normal font: 5 wide, except 1 is 3 wide
+            wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
+            wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
+            wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
+            wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
+        }
         
         var totalWidth = 0;
         totalWidth += wH1 + digitPadding;
@@ -384,27 +304,48 @@ class DotMatrix {
         var digitPadding = _dotSize * 2; 
         var colonWidth = 1 * unit;
 
-        // Determine widths for each digit (handle '1' being narrower)
-        var wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
-        var wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
-        var wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
-        var wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
+        // Determine widths for each digit
+        var wH1 = 0;
+        var wH2 = 0;
+        var wM1 = 0;
+        var wM2 = 0;
+        var offsetH1 = 0;
+        var offsetH2 = 0;
+        var offsetM1 = 0;
+        var offsetM2 = 0;
+
+        if (_isSmallFont) {
+             wH1 = 4 * unit;
+             wH2 = 4 * unit;
+             wM1 = 4 * unit;
+             wM2 = 4 * unit;
+             // No special offset for 1 in small font as they are all 4 wide
+        } else {
+             wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
+             wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
+             wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
+             wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
+             
+             offsetH1 = (h1 == 1) ? -1 * unit : 0;
+             offsetH2 = (h2 == 1) ? -1 * unit : 0;
+             offsetM1 = (m1 == 1) ? -1 * unit : 0;
+             offsetM2 = (m2 == 1) ? -1 * unit : 0;
+        }
         
         var totalWidth = getTimeWidth(hours, minutes);
+        var rows = _isSmallFont ? 5 : 7;
         
         // Adjust startX to center
         var startX = x - (totalWidth / 2);
-        var startY = y - ((7 * unit) / 2) + (_spacing / 2);
+        var startY = y - ((rows * unit) / 2) + (_spacing / 2);
 
         var currentX = startX;
 
         // Draw H1
-        var offset = (h1 == 1) ? -1 * unit : 0;
-        drawDigit(dc, currentX + offset, startY, h1);
+        drawDigit(dc, currentX + offsetH1, startY, h1);
         currentX += wH1 + digitPadding;
 
         // Draw H2
-        var offsetH2 = (h2 == 1) ? -1 * unit : 0;
         drawDigit(dc, currentX + offsetH2, startY, h2);
         currentX += wH2 + digitPadding;
 
@@ -413,12 +354,10 @@ class DotMatrix {
         currentX += colonWidth + digitPadding;
 
         // Draw M1
-        var offsetM1 = (m1 == 1) ? -1 * unit : 0;
         drawDigit(dc, currentX + offsetM1, startY, m1);
         currentX += wM1 + digitPadding;
 
         // Draw M2
-        var offsetM2 = (m2 == 1) ? -1 * unit : 0;
         drawDigit(dc, currentX + offsetM2, startY, m2);
     }
 
@@ -428,13 +367,14 @@ class DotMatrix {
         var width = 0;
         var unit = _dotSize + _spacing;
         var padding = _dotSize;
+        var charWidth = _isSmallFont ? 4 * unit : 5 * unit;
         
         for (var i = 0; i < chars.size(); i++) {
             var char = chars[i];
             if (char == ' ') {
                 width += 3 * unit;
             } else {
-                width += 5 * unit;
+                width += charWidth;
             }
             if (i < chars.size() - 1) {
                 width += padding;
@@ -449,13 +389,22 @@ class DotMatrix {
         var currentX = x;
         var unit = _dotSize + _spacing;
         var padding = _dotSize;
+        var charWidth = _isSmallFont ? 4 * unit : 5 * unit;
 
         for (var i = 0; i < chars.size(); i++) {
             var char = chars[i];
             if (char == ' ') {
                 currentX += 3 * unit + padding;
             } else {
-                if (LETTERS.hasKey(char)) {
+                var hasChar = false;
+                var charStr = char.toString();
+                if (_isSmallFont) {
+                    hasChar = _lettersSmall.hasKey(charStr);
+                } else {
+                    hasChar = _letters.hasKey(charStr);
+                }
+
+                if (hasChar) {
                     drawChar(dc, currentX, y, char);
                 } else {
                     var s = char.toString();
@@ -463,15 +412,16 @@ class DotMatrix {
                          drawDigit(dc, currentX, y, s.toNumber());
                     }
                 }
-                currentX += 5 * unit + padding;
+                currentX += charWidth + padding;
             }
         }
     }
 
     function drawCenteredText(dc as Dc, x as Number, y as Number, text as String) as Void {
         var width = getTextWidth(text);
+        var rows = _isSmallFont ? 5 : 7;
         var startX = x - (width / 2);
-        var startY = y - ((7 * (_dotSize + _spacing)) / 2) + (_spacing / 2);
+        var startY = y - ((rows * (_dotSize + _spacing)) / 2) + (_spacing / 2);
         drawTextAt(dc, startX, startY, text);
     }
 
@@ -483,26 +433,29 @@ class DotMatrix {
     }
 
     function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number) as Void {
-        var unit = _dotSize + _spacing;
-        var dashWidth = unit; // 1 dot wide dashes
-        var gap = unit;
         var currentX = x;
         
-        // Cache the dash dot
-        // Use a special key for dash, e.g. 998
+        // Cache the "Double Dot" Dash
+        // Use a special key for dash, e.g. 997 (Double Dot)
         var sizeKey = (_dotSize << 8) | _spacing;
-        var dictKey = 998;
+        var dictKey = 997;
         
-        var sizeCache = _cache[sizeKey];
+        var colorCache = _cache[_color];
+        if (colorCache == null) {
+            colorCache = {};
+            _cache[_color] = colorCache;
+        }
+
+        var sizeCache = colorCache[sizeKey];
         if (sizeCache == null) {
             sizeCache = {};
-            _cache[sizeKey] = sizeCache;
+            colorCache[sizeKey] = sizeCache;
         }
         
         var bitmap = sizeCache[dictKey];
         if (bitmap == null) {
-            // Create Dash Bitmap (1 dot)
-            var bWidth = _dotSize;
+            // Create Dash Bitmap (2 dots wide)
+            var bWidth = _dotSize * 2;
             var bHeight = _dotSize;
             
             var bbOptions = {
@@ -522,16 +475,27 @@ class DotMatrix {
             bdc.setColor(_color, Graphics.COLOR_TRANSPARENT);
             
             if (_shape == 1) {
-                bdc.fillRectangle(0, 0, _dotSize, _dotSize);
+                // Square: One long rectangle
+                bdc.fillRectangle(0, 0, bWidth, bHeight);
             } else {
-                bdc.fillCircle(_dotSize/2, _dotSize/2, _dotSize/2);
+                // Circle: Two circles touching
+                var r = _dotSize / 2;
+                bdc.fillCircle(r, r, r);
+                bdc.fillCircle(r + _dotSize, r, r);
             }
             sizeCache[dictKey] = bitmap;
         }
         
+        // Draw the double-dot dashes
+        // Dash Width = 2 * dotSize
+        // Gap = dotSize + spacing
+        var dashWidth = _dotSize * 2;
+        var gap = _dotSize + _spacing;
+        var step = dashWidth + gap;
+        
         while (currentX < x + width) {
             dc.drawBitmap(currentX, y, bitmap);
-            currentX += dashWidth + gap;
+            currentX += step;
         }
     }
 }

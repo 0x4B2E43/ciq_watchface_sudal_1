@@ -17,6 +17,9 @@ module Core {
     public var foregroundColor as Number = 0xFFFFFF;
     public var backgroundColor as Number = 0x000000;
     public var dotShape as Number = 1; // 0: Circle, 1: Square
+    
+    // Version counter to track changes
+    public var version as Number = 0;
 
     function initialize() {
         loadSettings();
@@ -31,17 +34,32 @@ module Core {
 
     // Load all settings, usually called in initialize or onSettingsChanged.
     function loadSettings() as Void {
+        var changed = false;
         var deviceSettings = System.getDeviceSettings();
-        is24Hour = deviceSettings.is24Hour;
+        if (is24Hour != deviceSettings.is24Hour) {
+            is24Hour = deviceSettings.is24Hour;
+            changed = true;
+        }
 
         // Read Properties (This operation is slow, so do it only when changed).
         try {
-            useMilitaryFormat = Application.Properties.getValue("UseMilitaryFormat");
-            foregroundColor = Application.Properties.getValue("ForegroundColor");
-            backgroundColor = Application.Properties.getValue("BackgroundColor");
-            dotShape = Application.Properties.getValue("DotShape");
+            var val = Application.Properties.getValue("UseMilitaryFormat");
+            if (useMilitaryFormat != val) { useMilitaryFormat = val; changed = true; }
+            
+            val = Application.Properties.getValue("ForegroundColor");
+            if (foregroundColor != val) { foregroundColor = val; changed = true; }
+            
+            val = Application.Properties.getValue("BackgroundColor");
+            if (backgroundColor != val) { backgroundColor = val; changed = true; }
+            
+            val = Application.Properties.getValue("DotShape");
+            if (dotShape != val) { dotShape = val; changed = true; }
         } catch (e) {
             // Fallback defaults
+        }
+        
+        if (changed) {
+            version++;
         }
     }
 }

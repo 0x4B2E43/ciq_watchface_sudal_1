@@ -22,9 +22,8 @@ class sudal_1View extends WatchUi.WatchFace {
     }
 
     function onShow() as Void {
-        if (_settings != null) {
-            _settings.loadSettings();
-        }
+        // Settings are loaded in App.onStart and updated in App.onSettingsChanged
+        // No need to reload here
     }
 
     // Update the view

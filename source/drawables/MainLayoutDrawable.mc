@@ -35,6 +35,8 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     // Layout Constants
     private const MARGIN = 20;
     private const LINE_SPACING = 12;
+    
+    private var _lastSettingsVersion as Number = -1;
 
     function initialize() {
         var dictionary = {
@@ -95,10 +97,13 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             calculateLayout(dc);
         }
 
-        // Apply Settings
+        // Apply Settings only if changed
         if (_settings != null && _renderer != null) {
-            _renderer.setColor(_settings.foregroundColor);
-            _renderer.setShape(_settings.dotShape);
+            if (_settings.version != _lastSettingsVersion) {
+                _renderer.setColor(_settings.foregroundColor);
+                _renderer.setShape(_settings.dotShape);
+                _lastSettingsVersion = _settings.version;
+            }
         }
 
         if (_renderer != null) {

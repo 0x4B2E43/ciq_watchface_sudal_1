@@ -5,9 +5,9 @@ import Core;
 
 // This class acts as the Bridge/Adapter between the generic Components and the specific DotMatrix implementation.
 class ThemeRenderer extends Core.BaseRenderer {
-    
+
     private var _dotMatrix as DotMatrix;
-    
+
     // Size Definitions
     // We map generic sizes (Large, Medium, Small) to specific DotMatrix configurations.
     // [DotSize, Spacing]
@@ -34,26 +34,33 @@ class ThemeRenderer extends Core.BaseRenderer {
     // --- Helper to apply size ---
     private function applySize(size as Symbol) as Void {
         var config = SIZE_LARGE;
+        var isSmall = false;
         
         switch (size) {
             case :large:
                 config = SIZE_LARGE;
+                isSmall = false;
                 break;
             case :medium:
                 config = SIZE_MEDIUM;
+                isSmall = false;
                 break;
             case :small:
                 config = SIZE_SMALL;
+                isSmall = true;
                 break;
             case :tiny:
                 config = SIZE_TINY;
+                isSmall = true;
                 break;
             case :lines:
                 config = SIZE_LINES;
+                isSmall = false;
                 break;
         }
         
         _dotMatrix.setSize(config[0], config[1]);
+        _dotMatrix.setSmallFont(isSmall);
     }
     
     // --- Public Interface for Components ---
@@ -69,7 +76,7 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
     
     function getHeight(size as Symbol) as Number {
-        applySize(size);
+        // applySize(size); // Removed side effect
         // DotMatrix height is always 7 units
         // We need to expose the calculation: 7 * (dotSize + spacing)
         // But DotMatrix doesn't expose 'getHeight' directly, so we calculate it here or add it to DotMatrix.
