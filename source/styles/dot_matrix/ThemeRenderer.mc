@@ -126,4 +126,14 @@ class ThemeRenderer extends Core.BaseRenderer {
         applySize(size);
         _dotMatrix.drawDashedLine(dc, x, y, width);
     }
+
+    function getIconRightPadding(iconId as Number, size as Symbol) as Number {
+        applySize(size);
+        return _dotMatrix.getIconRightPadding(iconId);
+    }
+
+    function getTextLeftPadding(text as String, size as Symbol) as Number {
+        applySize(size);
+        return _dotMatrix.getTextLeftPadding(text);
+    }
 }

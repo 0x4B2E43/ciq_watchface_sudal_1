@@ -187,6 +187,7 @@ class DotMatrix {
         }
         
         var cols = 5;
+        if (digit == 1) { cols = 3; }
         return cols * (_dotSize + _spacing);
     }
 
@@ -443,6 +444,8 @@ class DotMatrix {
                 width += 3 * unit;
             } else if (char == 'k') { // Special handling for 'k'
                 width += 4 * unit; // 'k' is 4 dots wide
+            } else if (char == '1') {
+                width += 3 * unit; // '1' is 3 dots wide
             } else {
                 width += charWidth;
             }
@@ -470,6 +473,8 @@ class DotMatrix {
                 continue;
             } else if (char == 'k') {
                 currentWidth = 4 * unit; // 'k' is 4 dots wide
+            } else if (char == '1') {
+                currentWidth = 3 * unit; // '1' is 3 dots wide
             }
 
             var hasChar = false;
@@ -568,5 +573,71 @@ class DotMatrix {
             dc.drawBitmap(currentX, y, bitmap);
             currentX += step;
         }
+    }
+
+    // --- Padding Calculation Helpers ---
+
+    function getIconRightPadding(iconId as Number) as Number {
+        var icons = _icons;
+        if (icons == null || iconId < 0 || iconId >= icons.size()) { return 0; }
+        
+        var pattern = icons[iconId];
+        var rows = pattern.size();
+        var cols = pattern[0].size();
+        var unit = _dotSize + _spacing;
+        
+        for (var c = cols - 1; c >= 0; c--) {
+            for (var r = 0; r < rows; r++) {
+                if (pattern[r][c] == 1) {
+                    // Found the right-most pixel
+                    // Padding is the number of empty columns to the right
+                    return (cols - 1 - c) * unit;
+                }
+            }
+        }
+        return cols * unit; // Empty icon
+    }
+
+    function getTextLeftPadding(text as String) as Number {
+        if (text.length() == 0) { return 0; }
+        
+        var char = text.toCharArray()[0];
+        var unit = _dotSize + _spacing;
+
+        // Special case for '1': Ignore the serif (column 0) and align to the stem (column 1)
+        if (char == '1') {
+            return 1 * 7;
+        }
+
+        var pattern = null;
+        
+        // Check if digit
+        var s = char.toString();
+        if (s.toNumber() != null) {
+            var digit = s.toNumber();
+            if (_patterns != null && digit >= 0 && digit <= 9) {
+                pattern = _patterns[digit];
+            }
+        } else {
+            // Check letters
+            if (_letters != null && _letters.hasKey(s)) {
+                pattern = _letters[s];
+            }
+        }
+        
+        if (pattern == null) { return 0; }
+        
+        var rows = pattern.size();
+        var cols = pattern[0].size();
+        
+        for (var c = 0; c < cols; c++) {
+            for (var r = 0; r < rows; r++) {
+                if (pattern[r][c] == 1) {
+                    // Found the left-most pixel
+                    return c * unit;
+                }
+            }
+        }
+        return cols * unit;
     }
 }

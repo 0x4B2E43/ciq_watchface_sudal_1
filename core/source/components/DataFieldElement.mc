@@ -30,12 +30,12 @@ module Core {
         }
 
         function getHeight() as Number {
-            if (_type == 4) { return 0; } // None
+            if (_type == 4 || _type == 6) { return 0; } // None or Altitude (Removed)
             return _renderer.getHeight(_font);
         }
 
         function draw(dc as Dc, x as Number, y as Number) as Void {
-            if (_type == 4) { return; }
+            if (_type == 4 || _type == 6) { return; }
 
             var val = 0.0;
             var str = "";
@@ -72,12 +72,6 @@ module Core {
                         str = (val / 100).format("%d"); // hPa
                         changed = true;
                     }
-                }
-            } else if (_type == 6) { // Altitude
-                val = _dataManager.altitude;
-                if (val != _lastVal) {
-                    str = val.format("%d");
-                    changed = true;
                 }
             } else if (_type == 7) { // Pulse Ox
                 val = _dataManager.pulseOx.toFloat();
@@ -125,7 +119,41 @@ module Core {
             var iconId = _type;
             var iconWidth = _renderer.getIconWidth(_font);
             var textWidth = _renderer.getTextWidth(_cachedStr, _font);
-            var gap = 6; // Spacing between icon and text
+            
+            // Dynamic Gap Calculation
+            // We want a consistent VISUAL gap.
+            // Standard spacing between digits is _dotSize.
+            // unit = _dotSize + _spacing.
+            // Let's use 1 unit as the target visual gap for a tight but distinct separation.
+            var unit = _renderer.getTextWidth("0", _font) / 5;
+            var targetVisualGap = 1 * unit; 
+            
+            // 2. Get paddings
+            var iconRightPadding = _renderer.getIconRightPadding(iconId, _font);
+            var textLeftPadding = _renderer.getTextLeftPadding(_cachedStr, _font);
+            
+            // 3. Calculate physical gap
+            // VisualGap = iconRightPadding + physicalGap + textLeftPadding
+            // physicalGap = VisualGap - iconRightPadding - textLeftPadding
+            // We allow negative physical gap (overlap of bounding boxes) to achieve tight visual spacing
+            var gap = targetVisualGap - iconRightPadding - textLeftPadding;
+            
+            // Total width is the visual width of the combined shape plus the visual gap
+            // Or simply: (iconWidth + textWidth + gap)
+            // Example: Icon(7) + Gap(-2) + Text(5) = 10. 
+            // Visual check: IconVisual(5) + Padding(2) + Gap(-2) + Padding(1) + TextVisual(4)
+            // Wait, gap is physical. 
+            // Draw X: 0. Icon ends at 7. Text starts at 7 + (-2) = 5.
+            // Icon visual end: 7 - 2 = 5.
+            // Text visual start: 5 + 1 = 6.
+            // Visual distance: 6 - 5 = 1. 
+            // Target was 2? 
+            // Formula: gap = target - iconRight - textLeft
+            // gap = 2 - 2 - 1 = -1.
+            // Text starts at 7 + (-1) = 6.
+            // Text visual start: 6 + 1 = 7.
+            // Visual distance: 7 - 5 = 2. Correct.
+            
             var totalWidth = iconWidth + gap + textWidth;
 
             var startX = x;

@@ -37,7 +37,6 @@
     <string id="DataFieldHeartRate">Heart Rate</string>
     <string id="DataFieldNone">None</string>
     <string id="DataFieldPressure">Pressure</string>
-    <string id="DataFieldAltitude">Altitude</string>
     <string id="DataFieldPulseOx">Pulse Ox</string>
     <string id="DataFieldBodyBattery">Body Battery</string>
     <string id="DataFieldVO2Max">VO2 Max</string>

@@ -47,6 +47,14 @@ module Core {
 
         function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {
         }
+
+        function getIconRightPadding(iconId as Number, size as Symbol) as Number {
+            return 0;
+        }
+
+        function getTextLeftPadding(text as String, size as Symbol) as Number {
+            return 0;
+        }
         
         function setColor(color as Number) as Void {
         }

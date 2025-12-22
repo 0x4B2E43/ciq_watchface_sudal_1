@@ -28,7 +28,6 @@ module Core {
     public var stress as Number = 0;
 
     // --- Environment ---
-    public var altitude as Float = 0.0f;
     public var temperature as Float?; // Ambient temperature (Weather)
     public var pressure as Float?;
     public var humidity as Float?;
@@ -177,7 +176,6 @@ module Core {
         if (DEBUG) {
             System.println("--- Activity.Info ---");
             if (info.currentHeartRate != null) { System.println("HR: " + info.currentHeartRate); }
-            if (info.altitude != null) { System.println("Alt: " + info.altitude); }
             if (info has :ambientPressure && info.ambientPressure != null) { System.println("Pressure: " + info.ambientPressure); }
             if (info has :currentSpeed && info.currentSpeed != null) { System.println("Speed: " + info.currentSpeed); }
             if (info has :currentCadence && info.currentCadence != null) { System.println("Cadence: " + info.currentCadence); }
@@ -186,7 +184,6 @@ module Core {
         // --- DEBUG END ---
 
         if (info.currentHeartRate != null) { heartRate = info.currentHeartRate; } else { heartRate = 0; }
-        if (info.altitude != null) { altitude = info.altitude; }
         
         // Check if the device supports ambientPressure using 'has' operator
         // This makes the code safe for devices that don't support this feature
