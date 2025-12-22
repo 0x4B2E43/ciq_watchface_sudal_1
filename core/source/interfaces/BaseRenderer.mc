@@ -16,6 +16,18 @@ module Core {
         function getTextWidth(text as String, size as Symbol) as Number {
             return 0;
         }
+
+        function getIconWidth(size as Symbol) as Number {
+            return 0;
+        }
+        
+        function getIconHeight(size as Symbol) as Number {
+            return 0;
+        }
+
+        function getTextHeight(size as Symbol) as Number {
+            return 0;
+        }
         
         function getHeight(size as Symbol) as Number {
             return 0;
@@ -28,6 +40,9 @@ module Core {
         }
         
         function drawCenteredText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
+        }
+
+        function drawIcon(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol) as Void {
         }
 
         function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {

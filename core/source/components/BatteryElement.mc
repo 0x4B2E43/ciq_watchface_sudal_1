@@ -15,16 +15,16 @@ module Core {
         }
 
     function getHeight() as Number {
-        return _renderer.getHeight(:tiny);
+        return _renderer.getHeight(:small);
     }
 
     function draw(dc as Dc, x as Number, y as Number) as Void {
         var currentBat = _dataManager.battery;
         if (currentBat != _lastBat) {
-            _cachedStr = currentBat.format("%d") + "%";
+            _cachedStr = currentBat.format("%d");
             _lastBat = currentBat;
         }
-        _renderer.drawText(dc, x, y, _cachedStr, :tiny);
+        _renderer.drawText(dc, x, y, _cachedStr, :small);
     }
 }
 }

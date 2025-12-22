@@ -19,4 +19,30 @@
     <string id="ShapeCircle">Circle</string>
     <string id="ShapeSquare">Square</string>
 
+    <string id="DateFormatTitle">Date Format</string>
+    <string id="DateFormatDDMMYYYY">DD MMM YYYY</string>
+    <string id="DateFormatMMDDYYYY">MMM DD YYYY</string>
+    <string id="DateFormatYYYYMMDD">YYYY MMM DD</string>
+
+    <string id="DataFieldTopLeftTitle">Top Left Data</string>
+    <string id="DataFieldTopCenterTitle">Top Center Data</string>
+    <string id="DataFieldTopRightTitle">Top Right Data</string>
+    <string id="DataFieldBottomLeftTitle">Bottom Left Data</string>
+    <string id="DataFieldBottomCenterTitle">Bottom Center Data</string>
+    <string id="DataFieldBottomRightTitle">Bottom Right Data</string>
+    
+    <string id="DataFieldBattery">Battery</string>
+    <string id="DataFieldSteps">Steps</string>
+    <string id="DataFieldCalories">Calories</string>
+    <string id="DataFieldHeartRate">Heart Rate</string>
+    <string id="DataFieldNone">None</string>
+    <string id="DataFieldPressure">Pressure</string>
+    <string id="DataFieldAltitude">Altitude</string>
+    <string id="DataFieldPulseOx">Pulse Ox</string>
+    <string id="DataFieldBodyBattery">Body Battery</string>
+    <string id="DataFieldVO2Max">VO2 Max</string>
+    <string id="DataFieldHRV">HRV Status</string>
+    <string id="DataFieldStress">Stress</string>
+    <string id="DataFieldFloors">Floors</string>
+
 </strings>

@@ -32,4 +32,120 @@
         </settingConfig>
     </setting>
 
+    <setting propertyKey="@Properties.DateFormat" title="@Strings.DateFormatTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DateFormatDDMMYYYY</listEntry>
+            <listEntry value="1">@Strings.DateFormatMMDDYYYY</listEntry>
+            <listEntry value="2">@Strings.DateFormatYYYYMMDD</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DataFieldTopLeft" title="@Strings.DataFieldTopLeftTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
+            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
+            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
+            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
+            <listEntry value="4">@Strings.DataFieldNone</listEntry>
+            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
+            <listEntry value="6">@Strings.DataFieldAltitude</listEntry>
+            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
+            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
+            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
+            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
+            <listEntry value="11">@Strings.DataFieldStress</listEntry>
+            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DataFieldTopCenter" title="@Strings.DataFieldTopCenterTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
+            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
+            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
+            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
+            <listEntry value="4">@Strings.DataFieldNone</listEntry>
+            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
+            <listEntry value="6">@Strings.DataFieldAltitude</listEntry>
+            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
+            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
+            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
+            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
+            <listEntry value="11">@Strings.DataFieldStress</listEntry>
+            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DataFieldTopRight" title="@Strings.DataFieldTopRightTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
+            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
+            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
+            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
+            <listEntry value="4">@Strings.DataFieldNone</listEntry>
+            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
+            <listEntry value="6">@Strings.DataFieldAltitude</listEntry>
+            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
+            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
+            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
+            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
+            <listEntry value="11">@Strings.DataFieldStress</listEntry>
+            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DataFieldBottomLeft" title="@Strings.DataFieldBottomLeftTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
+            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
+            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
+            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
+            <listEntry value="4">@Strings.DataFieldNone</listEntry>
+            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
+            <listEntry value="6">@Strings.DataFieldAltitude</listEntry>
+            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
+            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
+            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
+            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
+            <listEntry value="11">@Strings.DataFieldStress</listEntry>
+            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DataFieldBottomCenter" title="@Strings.DataFieldBottomCenterTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
+            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
+            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
+            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
+            <listEntry value="4">@Strings.DataFieldNone</listEntry>
+            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
+            <listEntry value="6">@Strings.DataFieldAltitude</listEntry>
+            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
+            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
+            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
+            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
+            <listEntry value="11">@Strings.DataFieldStress</listEntry>
+            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DataFieldBottomRight" title="@Strings.DataFieldBottomRightTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
+            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
+            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
+            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
+            <listEntry value="4">@Strings.DataFieldNone</listEntry>
+            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
+            <listEntry value="6">@Strings.DataFieldAltitude</listEntry>
+            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
+            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
+            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
+            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
+            <listEntry value="11">@Strings.DataFieldStress</listEntry>
+            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
+        </settingConfig>
+    </setting>
+
 </settings>

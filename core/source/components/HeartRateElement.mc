@@ -15,7 +15,7 @@ module Core {
         }
 
     function getHeight() as Number {
-        return _renderer.getHeight(:medium);
+        return _renderer.getHeight(:small);
     }
 
     function draw(dc as Dc, rightX as Number, y as Number) as Void {
@@ -25,9 +25,9 @@ module Core {
             _lastHr = currentHr;
         }
         
-        var hrWidth = _renderer.getTextWidth(_cachedStr, :medium);
+        var hrWidth = _renderer.getTextWidth(_cachedStr, :small);
         var x = rightX - hrWidth;
-        _renderer.drawText(dc, x, y, _cachedStr, :medium);
+        _renderer.drawText(dc, x, y, _cachedStr, :small);
     }
 }
 }

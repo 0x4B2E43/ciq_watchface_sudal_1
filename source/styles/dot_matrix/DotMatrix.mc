@@ -11,15 +11,16 @@ class DotMatrix {
     static var _lettersSmall as Dictionary?;
     static var _colon as Array<Array<Number>>?;
     static var _colonSmall as Array<Array<Number>>?;
+    static var _icons as Array<Array<Array<Number>>>?;
 
     var _dotSize as Number = 6;
     var _spacing as Number = 2;
     var _color as Number = Graphics.COLOR_GREEN;
     var _shape as Number = 0; // 0: Circle, 1: Square
-    var _isSmallFont as Boolean = false;
+    // var _isSmallFont as Boolean = false; // Removed: Unified 7x7 scheme
 
     // Cache: { color => { sizeKey => { charKey => BufferedBitmap } } }
-    // sizeKey = (dotSize << 8) | spacing | (isSmallFont ? 0x10000 : 0)
+    // sizeKey = (dotSize << 8) | spacing
     // charKey = Number (0-9) or Char ('A')
     private var _cache as Dictionary<Number, Dictionary<Number, Dictionary<Number, BufferedBitmap>>> = {};
 
@@ -42,6 +43,7 @@ class DotMatrix {
         _lettersSmall = json["lettersSmall"] as Dictionary;
         _colon = json["colon"] as Array<Array<Number>>;
         _colonSmall = json["colonSmall"] as Array<Array<Number>>;
+        _icons = json["icons"] as Array<Array<Array<Number>>>;
     }
 
     function setColor(color as Number) as Void {
@@ -56,9 +58,9 @@ class DotMatrix {
         _spacing = spacing;
     }
 
-    function setSmallFont(isSmall as Boolean) as Void {
-        _isSmallFont = isSmall;
-    }
+    // function setSmallFont(isSmall as Boolean) as Void {
+    //     _isSmallFont = isSmall;
+    // }
 
     function setShape(shape as Number) as Void {
         if (_shape != shape) {
@@ -72,9 +74,9 @@ class DotMatrix {
     // isDigit: true if 'key' is an index into PATTERNS, false if 'key' is a key in LETTERS
     private function getCachedBitmap(key as Number or Char, isDigit as Boolean) as BufferedBitmap? {
         var sizeKey = (_dotSize << 8) | _spacing;
-        if (_isSmallFont) {
-            sizeKey = sizeKey | 0x10000;
-        }
+        // if (_isSmallFont) {
+        //     sizeKey = sizeKey | 0x10000;
+        // }
         
         var colorCache = _cache[_color];
         if (colorCache == null) {
@@ -103,21 +105,26 @@ class DotMatrix {
         var pattern = null;
         if (isDigit) {
             if (key instanceof Number && key >= 0 && key <= 9) {
-                pattern = _isSmallFont ? _patternsSmall[key] : _patterns[key];
+                var patterns = _patterns;
+                if (patterns != null) {
+                    pattern = patterns[key];
+                }
             }
         } else {
             // Handle Char
-            var letters = _isSmallFont ? _lettersSmall : _letters;
-            var keyStr = key.toString();
-            if (letters.hasKey(keyStr)) {
-                pattern = letters[keyStr];
+            var letters = _letters;
+            if (letters != null) {
+                var keyStr = key.toString();
+                if (letters.hasKey(keyStr)) {
+                    pattern = letters[keyStr] as Array<Array<Number>>;
+                }
             }
         }
 
         if (pattern == null) { return null; }
 
         var rows = pattern.size();
-        var cols = pattern[0].size();
+        var cols = (pattern[0] as Array<Number>).size();
         var width = cols * (_dotSize + _spacing);
         var height = rows * (_dotSize + _spacing);
 
@@ -144,8 +151,9 @@ class DotMatrix {
         // Draw dots
         dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
         for (var r = 0; r < rows; r++) {
+            var row = pattern[r] as Array<Number>;
             for (var c = 0; c < cols; c++) {
-                if (pattern[r][c] == 1) {
+                if (row[c] == 1) {
                     if (_shape == 1) {
                         dc.fillRectangle(
                             c * (_dotSize + _spacing),
@@ -178,7 +186,87 @@ class DotMatrix {
             dc.drawBitmap(x, y, bitmap);
         }
         
-        var cols = _isSmallFont ? 4 : 5;
+        var cols = 5;
+        return cols * (_dotSize + _spacing);
+    }
+
+    function drawIcon(dc as Dc, x as Number, y as Number, iconId as Number) as Number {
+        var icons = _icons;
+        if (icons == null || iconId < 0 || iconId >= icons.size()) { return 0; }
+        
+        var sizeKey = (_dotSize << 8) | _spacing;
+        // if (_isSmallFont) { sizeKey = sizeKey | 0x10000; } // Removed
+        var dictKey = 1000 + iconId;
+
+        var colorCache = _cache[_color];
+        if (colorCache == null) {
+            colorCache = {};
+            _cache[_color] = colorCache;
+        }
+
+        var sizeCache = colorCache[sizeKey];
+        if (sizeCache == null) {
+            sizeCache = {};
+            colorCache[sizeKey] = sizeCache;
+        }
+
+        var bitmap = sizeCache[dictKey];
+        if (bitmap == null) {
+            var pattern = icons[iconId];
+            var rows = pattern.size();
+            var cols = pattern[0].size();
+            var width = cols * (_dotSize + _spacing);
+            var height = rows * (_dotSize + _spacing);
+
+            var bbOptions = {
+                :width => width,
+                :height => height
+            };
+
+            if (Graphics has :createBufferedBitmap) {
+                bitmap = Graphics.createBufferedBitmap(bbOptions).get();
+            } else {
+                bitmap = new Graphics.BufferedBitmap(bbOptions);
+            }
+
+            var bdc = bitmap.getDc();
+            bdc.setColor(Graphics.COLOR_TRANSPARENT, Graphics.COLOR_TRANSPARENT);
+            bdc.clear();
+            bdc.setColor(_color, Graphics.COLOR_TRANSPARENT);
+
+            for (var r = 0; r < rows; r++) {
+                for (var c = 0; c < cols; c++) {
+                    if (pattern[r][c] == 1) {
+                        if (_shape == 1) {
+                            bdc.fillRectangle(
+                                c * (_dotSize + _spacing),
+                                r * (_dotSize + _spacing),
+                                _dotSize,
+                                _dotSize
+                            );
+                        } else {
+                            bdc.fillCircle(
+                                c * (_dotSize + _spacing) + _dotSize / 2,
+                                r * (_dotSize + _spacing) + _dotSize / 2,
+                                _dotSize / 2
+                            );
+                        }
+                    }
+                }
+            }
+            sizeCache[dictKey] = bitmap;
+        }
+
+        if (bitmap != null) {
+            dc.drawBitmap(x, y, bitmap);
+        }
+        
+        var cols = 7;
+        return cols * (_dotSize + _spacing);
+    }
+
+    function getIconWidth() as Number {
+        var cols = 7;
         return cols * (_dotSize + _spacing);
     }
 
@@ -187,9 +275,6 @@ class DotMatrix {
         // Or just draw it manually since it's simple. 
         // For consistency, let's cache it as key 999 (arbitrary)
         var sizeKey = (_dotSize << 8) | _spacing;
-        if (_isSmallFont) {
-            sizeKey = sizeKey | 0x10000;
-        }
         var dictKey = 999;
         
         var colorCache = _cache[_color];
@@ -207,7 +292,8 @@ class DotMatrix {
         var bitmap = sizeCache[dictKey];
         if (bitmap == null) {
             // Create Colon Bitmap
-            var pattern = _isSmallFont ? _colonSmall : _colon;
+            var pattern = _colon;
+            if (pattern == null) { return 0; }
             var rows = pattern.size();
             var width = 2 * (_dotSize + _spacing); // Colon width
             var height = rows * (_dotSize + _spacing);
@@ -269,19 +355,11 @@ class DotMatrix {
         var wM1 = 0;
         var wM2 = 0;
 
-        if (_isSmallFont) {
-            // Small font: All digits are 4 wide
-            wH1 = 4 * unit;
-            wH2 = 4 * unit;
-            wM1 = 4 * unit;
-            wM2 = 4 * unit;
-        } else {
-            // Normal font: 5 wide, except 1 is 3 wide
-            wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
-            wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
-            wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
-            wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
-        }
+        // Normal font: 5 wide, except 1 is 3 wide
+        wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
+        wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
+        wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
+        wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
         
         var totalWidth = 0;
         totalWidth += wH1 + digitPadding;
@@ -308,32 +386,22 @@ class DotMatrix {
         var wH1 = 0;
         var wH2 = 0;
         var wM1 = 0;
-        var wM2 = 0;
         var offsetH1 = 0;
         var offsetH2 = 0;
         var offsetM1 = 0;
         var offsetM2 = 0;
 
-        if (_isSmallFont) {
-             wH1 = 4 * unit;
-             wH2 = 4 * unit;
-             wM1 = 4 * unit;
-             wM2 = 4 * unit;
-             // No special offset for 1 in small font as they are all 4 wide
-        } else {
-             wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
-             wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
-             wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
-             wM2 = (m2 == 1) ? 3 * unit : 5 * unit;
-             
-             offsetH1 = (h1 == 1) ? -1 * unit : 0;
-             offsetH2 = (h2 == 1) ? -1 * unit : 0;
-             offsetM1 = (m1 == 1) ? -1 * unit : 0;
-             offsetM2 = (m2 == 1) ? -1 * unit : 0;
-        }
+        wH1 = (h1 == 1) ? 3 * unit : 5 * unit;
+        wH2 = (h2 == 1) ? 3 * unit : 5 * unit;
+        wM1 = (m1 == 1) ? 3 * unit : 5 * unit;
+        
+        offsetH1 = (h1 == 1) ? -1 * unit : 0;
+        offsetH2 = (h2 == 1) ? -1 * unit : 0;
+        offsetM1 = (m1 == 1) ? -1 * unit : 0;
+        offsetM2 = (m2 == 1) ? -1 * unit : 0;
         
         var totalWidth = getTimeWidth(hours, minutes);
-        var rows = _isSmallFont ? 5 : 7;
+        var rows = 7;
         
         // Adjust startX to center
         var startX = x - (totalWidth / 2);
@@ -367,12 +435,14 @@ class DotMatrix {
         var width = 0;
         var unit = _dotSize + _spacing;
         var padding = _dotSize;
-        var charWidth = _isSmallFont ? 4 * unit : 5 * unit;
+        var charWidth = 5 * unit;
         
         for (var i = 0; i < chars.size(); i++) {
             var char = chars[i];
             if (char == ' ') {
                 width += 3 * unit;
+            } else if (char == 'k') { // Special handling for 'k'
+                width += 4 * unit; // 'k' is 4 dots wide
             } else {
                 width += charWidth;
             }
@@ -389,37 +459,38 @@ class DotMatrix {
         var currentX = x;
         var unit = _dotSize + _spacing;
         var padding = _dotSize;
-        var charWidth = _isSmallFont ? 4 * unit : 5 * unit;
+        var charWidth = 5 * unit;
 
         for (var i = 0; i < chars.size(); i++) {
             var char = chars[i];
+            var currentWidth = charWidth;
+
             if (char == ' ') {
                 currentX += 3 * unit + padding;
-            } else {
-                var hasChar = false;
-                var charStr = char.toString();
-                if (_isSmallFont) {
-                    hasChar = _lettersSmall.hasKey(charStr);
-                } else {
-                    hasChar = _letters.hasKey(charStr);
-                }
-
-                if (hasChar) {
-                    drawChar(dc, currentX, y, char);
-                } else {
-                    var s = char.toString();
-                    if (s.toNumber() != null) {
-                         drawDigit(dc, currentX, y, s.toNumber());
-                    }
-                }
-                currentX += charWidth + padding;
+                continue;
+            } else if (char == 'k') {
+                currentWidth = 4 * unit; // 'k' is 4 dots wide
             }
+
+            var hasChar = false;
+            var charStr = char.toString();
+            hasChar = _letters.hasKey(charStr);
+
+            if (hasChar) {
+                drawChar(dc, currentX, y, char);
+            } else {
+                var s = char.toString();
+                if (s.toNumber() != null) {
+                        drawDigit(dc, currentX, y, s.toNumber());
+                }
+            }
+            currentX += currentWidth + padding;
         }
     }
 
     function drawCenteredText(dc as Dc, x as Number, y as Number, text as String) as Void {
         var width = getTextWidth(text);
-        var rows = _isSmallFont ? 5 : 7;
+        var rows = 7;
         var startX = x - (width / 2);
         var startY = y - ((rows * (_dotSize + _spacing)) / 2) + (_spacing / 2);
         drawTextAt(dc, startX, startY, text);

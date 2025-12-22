@@ -4,6 +4,7 @@ import Toybox.System;
 import Toybox.Lang;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
+import Toybox.Math;
 import Core;
 
 class MainLayoutDrawable extends WatchUi.Drawable {
@@ -15,8 +16,16 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     // Components
     private var _timeElement as Core.TimeElement?;
     private var _dateElement as Core.DateElement?;
-    private var _batteryElement as Core.BatteryElement?;
-    private var _hrElement as Core.HeartRateElement?;
+    
+    // Top Row
+    private var _topLeftElement as Core.DataFieldElement?;
+    private var _topCenterElement as Core.DataFieldElement?;
+    private var _topRightElement as Core.DataFieldElement?;
+    
+    // Bottom Row
+    private var _bottomLeftElement as Core.DataFieldElement?;
+    private var _bottomCenterElement as Core.DataFieldElement?;
+    private var _bottomRightElement as Core.DataFieldElement?;
 
     // Layout Cache
     private var _centerX as Number?;
@@ -27,10 +36,13 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     private var _line1Y as Number?;
     private var _line2Y as Number?;
     private var _line3Y as Number?;
-    private var _batteryX as Number?;
-    private var _batteryY as Number?;
+    
+    private var _topRowY as Number?;
     private var _dateCenterY as Number?;
-    private var _hrY as Number?;
+    private var _bottomRowY as Number?;
+    
+    private var _leftX as Number?;
+    private var _rightX as Number?;
     
     // Layout Constants
     private const MARGIN = 20;
@@ -54,56 +66,150 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         // Initialize Components with generic renderer
         _timeElement = new Core.TimeElement(_renderer);
         _dateElement = new Core.DateElement(_renderer);
-        _batteryElement = new Core.BatteryElement(_renderer, _dataManager);
-        _hrElement = new Core.HeartRateElement(_renderer, _dataManager);
+        
+        // Top Row (Anchor: 0=Left, 2=Center, 1=Right)
+        _topLeftElement = new Core.DataFieldElement(_renderer, _dataManager, _settings.dataFieldTopLeft, 0, :small);
+        _topCenterElement = new Core.DataFieldElement(_renderer, _dataManager, _settings.dataFieldTopCenter, 2, :small);
+        _topRightElement = new Core.DataFieldElement(_renderer, _dataManager, _settings.dataFieldTopRight, 1, :small);
+        
+        // Bottom Row
+        _bottomLeftElement = new Core.DataFieldElement(_renderer, _dataManager, _settings.dataFieldBottomLeft, 0, :small);
+        _bottomCenterElement = new Core.DataFieldElement(_renderer, _dataManager, _settings.dataFieldBottomCenter, 2, :small);
+        _bottomRightElement = new Core.DataFieldElement(_renderer, _dataManager, _settings.dataFieldBottomRight, 1, :small);
     }
 
     function calculateLayout(dc as Dc) as Void {
+        System.println("[DEBUG] calculateLayout Start");
         _width = dc.getWidth();
         var height = dc.getHeight();
-        _centerX = _width / 2;
-        _centerY = height / 2;
+        var radius = _width / 2;
+        System.println("[DEBUG] Width: " + _width + ", Height: " + height + ", Radius: " + radius);
+        
+        if (_renderer == null) {
+            System.println("[DEBUG] Error: _renderer is null");
+            return;
+        }
+        if (_timeElement == null || _dateElement == null) {
+            System.println("[DEBUG] Error: Elements are null");
+            return;
+        }
 
-        // Get Heights from Components
+        // 1. Get Heights
         var timeHeight = _timeElement.getHeight();
         var dateHeight = _dateElement.getHeight();
-        var batteryHeight = _batteryElement.getHeight();
-        // var statusHeight = _hrElement.getHeight(); // Not used for Y calc currently
+        // Use renderer directly to get height, as element might return 0 if type is None
+        var rowHeight = _renderer.getTextHeight(:small); 
+        
+        System.println("[DEBUG] Heights - Time: " + timeHeight + ", Date: " + dateHeight + ", Row: " + rowHeight);
 
-        // Calculate Y positions relative to center
+        // 2. Calculate Total Height and Offsets
+        // Top Part (Above Time Center)
+        // Structure: TopRow -> Spacing -> Line1 -> Spacing -> TimeCenter
+        var topDist = (timeHeight / 2) + LINE_SPACING + LINE_SPACING + rowHeight;
+        
+        // Bottom Part (Below Time Center)
+        // Structure: TimeCenter -> Spacing -> Line2 -> Spacing -> Date -> Spacing -> Line3 -> Spacing -> BottomRow
+        var bottomDist = (timeHeight / 2) + LINE_SPACING + LINE_SPACING + dateHeight + LINE_SPACING + LINE_SPACING + rowHeight;
+        
+        var totalHeight = topDist + bottomDist;
+        
+        // 3. Center Vertically
+        // Calculate ideal top Y to center the entire block
+        var idealTop = (height - totalHeight) / 2;
+        // Set _centerY (Time Center) based on idealTop
+        _centerY = idealTop + topDist;
+        
+        System.println("[DEBUG] CenterY: " + _centerY);
+
+        // 4. Calculate Y Positions
         var timeTopY = _centerY - (timeHeight / 2);
         var timeBottomY = _centerY + (timeHeight / 2);
         
         _line1Y = timeTopY - LINE_SPACING;
         _line2Y = timeBottomY + LINE_SPACING;
         
-        // Battery (Top Left)
-        _batteryY = _line1Y - batteryHeight - LINE_SPACING;
-        _batteryX = MARGIN + 10;
+        _topRowY = _line1Y - rowHeight - LINE_SPACING;
         
-        // Date (Below Line 2)
         var dateY = _line2Y + LINE_SPACING;
         _dateCenterY = dateY + (dateHeight / 2);
-        
-        // Line 3 (Below Date)
         _line3Y = dateY + dateHeight + LINE_SPACING;
+        _bottomRowY = _line3Y + LINE_SPACING;
         
-        // Heart Rate (Bottom Right)
-        _hrY = _line3Y + LINE_SPACING;
+        // 5. Calculate Safe X Margins (Round Screen Logic)
+        var isRound = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
+        var margin = MARGIN + 10; // Base margin
+        
+        if (isRound) {
+            System.println("[DEBUG] Round Screen Detected");
+            // Check Top Row Top-Left Corner
+            var topY = _topRowY;
+            var safeXTop = calculateSafeX(topY, radius);
+            System.println("[DEBUG] TopY: " + topY + ", SafeXTop: " + safeXTop);
+            
+            // Check Bottom Row Bottom-Left Corner
+            var bottomY = _bottomRowY + rowHeight;
+            var safeXBottom = calculateSafeX(bottomY, radius);
+            System.println("[DEBUG] BottomY: " + bottomY + ", SafeXBottom: " + safeXBottom);
+            
+            // Use the larger required margin
+            // STRATEGY: To ensure the Top Row and Bottom Row have consistent widths and alignment,
+            // we calculate the safe margin for both, and then apply the MAXIMUM margin (narrowest width)
+            // to BOTH rows. This prevents the "wider" row from expanding and misaligning with the other.
+            var safeX = (safeXTop > safeXBottom) ? safeXTop : safeXBottom;
+            if (safeX > margin) {
+                margin = safeX;
+            }
+        }
+        
+        // Layout Strategy: Left-Center-Right Alignment
+        // Left: Anchored to left margin
+        // Center: Anchored to screen center
+        // Right: Anchored to right margin
+        
+        _leftX = margin;
+        _centerX = _width / 2;
+        _rightX = _width - margin;
+        
+        System.println("[DEBUG] calculateLayout End. Margin: " + margin);
+    }
+
+    function calculateSafeX(y as Number, radius as Number) as Number {
+        var dy = (y - radius).abs(); // y relative to center
+        if (dy >= radius) { return radius; } // Should not happen if vertically fits
+        
+        // Use Float for Math operations to avoid potential type issues
+        var rFloat = radius.toFloat();
+        var dyFloat = dy.toFloat();
+        var dx = Math.sqrt(Math.pow(rFloat, 2) - Math.pow(dyFloat, 2));
+        
+        return (radius - dx + 5).toNumber(); // Add 5px padding
     }
 
     function draw(dc as Dc) as Void {
-        if (_centerX == null) {
-            calculateLayout(dc);
-        }
-
-        // Apply Settings only if changed
+        // 1. Apply Settings if changed (Do this FIRST)
         if (_settings != null && _renderer != null) {
             if (_settings.version != _lastSettingsVersion) {
                 _renderer.setColor(_settings.foregroundColor);
                 _renderer.setShape(_settings.dotShape);
+                
+                _topLeftElement.setType(_settings.dataFieldTopLeft);
+                _topCenterElement.setType(_settings.dataFieldTopCenter);
+                _topRightElement.setType(_settings.dataFieldTopRight);
+                
+                _bottomLeftElement.setType(_settings.dataFieldBottomLeft);
+                _bottomCenterElement.setType(_settings.dataFieldBottomCenter);
+                _bottomRightElement.setType(_settings.dataFieldBottomRight);
+                
                 _lastSettingsVersion = _settings.version;
+                
+                // Force layout recalculation
+                _centerX = null; 
             }
+        }
+
+        // 2. Calculate Layout if needed (After settings update)
+        if (_centerX == null) {
+            calculateLayout(dc);
         }
 
         if (_renderer != null) {
@@ -122,10 +228,10 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             _renderer.drawDashedLine(dc, MARGIN, _line1Y, lineWidth, :lines);
             _renderer.drawDashedLine(dc, MARGIN, _line2Y, lineWidth, :lines);
             
-            // --- 3. Battery (Top Left) ---
-            if (_batteryElement != null) {
-                _batteryElement.draw(dc, _batteryX, _batteryY);
-            }
+            // --- 3. Top Row Data ---
+            if (_topLeftElement != null) { _topLeftElement.draw(dc, _leftX, _topRowY); }
+            if (_topCenterElement != null) { _topCenterElement.draw(dc, _centerX, _topRowY); }
+            if (_topRightElement != null) { _topRightElement.draw(dc, _rightX, _topRowY); }
             
             // --- 4. Date (Below Line 2) ---
             if (_dateElement != null) {
@@ -135,11 +241,10 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             // --- 5. Line 3 (Below Date) ---
             _renderer.drawDashedLine(dc, MARGIN, _line3Y, lineWidth, :lines);
             
-            // --- 6. Heart Rate (Bottom Right) ---
-            if (_hrElement != null) {
-                var rightX = _width - MARGIN - 10;
-                _hrElement.draw(dc, rightX, _hrY);
-            }
+            // --- 6. Bottom Row Data ---
+            if (_bottomLeftElement != null) { _bottomLeftElement.draw(dc, _leftX, _bottomRowY); }
+            if (_bottomCenterElement != null) { _bottomCenterElement.draw(dc, _centerX, _bottomRowY); }
+            if (_bottomRightElement != null) { _bottomRightElement.draw(dc, _rightX, _bottomRowY); }
         }
     }
 }

@@ -7,12 +7,10 @@ import Core;
 
 class sudal_1View extends WatchUi.WatchFace {
 
-    private var _settings as Core.SettingsManager?;
     private var _dataManager as Core.DataManager?;
 
     function initialize() {
         WatchFace.initialize();
-        _settings = Core.SettingsManager.getInstance();
         _dataManager = Core.DataManager.getInstance();
     }
 

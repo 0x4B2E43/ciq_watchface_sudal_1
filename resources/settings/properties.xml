@@ -4,5 +4,12 @@
     <property id="ForegroundColor" type="number">0xFF0000</property>
     <property id="UseMilitaryFormat" type="boolean">false</property>
     <property id="DotShape" type="number">1</property>
+    <property id="DateFormat" type="number">0</property>
+    <property id="DataFieldTopLeft" type="number">0</property>
+    <property id="DataFieldTopCenter" type="number">4</property>
+    <property id="DataFieldTopRight" type="number">4</property>
+    <property id="DataFieldBottomLeft" type="number">4</property>
+    <property id="DataFieldBottomCenter" type="number">4</property>
+    <property id="DataFieldBottomRight" type="number">3</property>
 
 </properties>

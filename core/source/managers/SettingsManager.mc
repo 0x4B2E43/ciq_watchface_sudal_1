@@ -17,6 +17,13 @@ module Core {
     public var foregroundColor as Number = 0xFFFFFF;
     public var backgroundColor as Number = 0x000000;
     public var dotShape as Number = 1; // 0: Circle, 1: Square
+    public var dateFormat as Number = 0; // 0: DD MMM YYYY, 1: MMM DD YYYY, 2: YYYY MMM DD
+    public var dataFieldTopLeft as Number = 0; // Default Battery
+    public var dataFieldTopCenter as Number = 4; // Default None
+    public var dataFieldTopRight as Number = 4; // Default None
+    public var dataFieldBottomLeft as Number = 4; // Default None
+    public var dataFieldBottomCenter as Number = 4; // Default None
+    public var dataFieldBottomRight as Number = 3; // Default Heart Rate
     
     // Version counter to track changes
     public var version as Number = 0;
@@ -54,6 +61,27 @@ module Core {
             
             val = Application.Properties.getValue("DotShape");
             if (dotShape != val) { dotShape = val; changed = true; }
+
+            val = Application.Properties.getValue("DateFormat");
+            if (dateFormat != val) { dateFormat = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldTopLeft");
+            if (dataFieldTopLeft != val) { dataFieldTopLeft = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldTopCenter");
+            if (dataFieldTopCenter != val) { dataFieldTopCenter = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldTopRight");
+            if (dataFieldTopRight != val) { dataFieldTopRight = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldBottomLeft");
+            if (dataFieldBottomLeft != val) { dataFieldBottomLeft = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldBottomCenter");
+            if (dataFieldBottomCenter != val) { dataFieldBottomCenter = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldBottomRight");
+            if (dataFieldBottomRight != val) { dataFieldBottomRight = val; changed = true; }
         } catch (e) {
             // Fallback defaults
         }
