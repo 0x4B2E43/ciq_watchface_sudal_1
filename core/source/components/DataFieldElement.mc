@@ -76,7 +76,7 @@ module Core {
             } else if (_type == 7) { // Pulse Ox
                 val = _dataManager.pulseOx.toFloat();
                 if (val != _lastVal) {
-                    str = _dataManager.pulseOx.format("%d") + "%";
+                    str = _dataManager.pulseOx.format("%d");
                     changed = true;
                 }
             } else if (_type == 8) { // Body Battery
@@ -117,7 +117,7 @@ module Core {
             }
 
             var iconId = _type;
-            var iconWidth = _renderer.getIconWidth(_font);
+            var iconWidth = _renderer.getIconWidth(iconId, _font);
             var textWidth = _renderer.getTextWidth(_cachedStr, _font);
             
             // Dynamic Gap Calculation
@@ -126,7 +126,7 @@ module Core {
             // unit = _dotSize + _spacing.
             // Let's use 1 unit as the target visual gap for a tight but distinct separation.
             var unit = _renderer.getTextWidth("0", _font) / 5;
-            var targetVisualGap = 1 * unit; 
+            var targetVisualGap = 2 * unit; 
             
             // 2. Get paddings
             var iconRightPadding = _renderer.getIconRightPadding(iconId, _font);

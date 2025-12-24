@@ -19,11 +19,26 @@ module Core {
     public var dotShape as Number = 1; // 0: Circle, 1: Square
     public var dateFormat as Number = 0; // 0: DD MMM YYYY, 1: MMM DD YYYY, 2: YYYY MMM DD
     public var dataFieldTopLeft as Number = 0; // Default Battery
-    public var dataFieldTopCenter as Number = 4; // Default None
-    public var dataFieldTopRight as Number = 4; // Default None
-    public var dataFieldBottomLeft as Number = 4; // Default None
-    public var dataFieldBottomCenter as Number = 4; // Default None
-    public var dataFieldBottomRight as Number = 3; // Default Heart Rate
+    public var dataFieldTopCenter as Number = 1; // Default Steps
+    public var dataFieldTopRight as Number = 2; // Default Calories
+    public var dataFieldBottomLeft as Number = 11; // Default Stress
+    public var dataFieldBottomCenter as Number = 12; // Default Floors
+    public var dataFieldBottomRight as Number = 7; // Default Pulse Ox
+    
+    // Night Mode
+    public var nightStartHour as Number = 22;
+    public var nightEndHour as Number = 7;
+    
+    // Night Data Fields (Default -1: Same as Day)
+    public var dataFieldTopLeftNight as Number = -1;
+    public var dataFieldTopCenterNight as Number = -1;
+    public var dataFieldTopRightNight as Number = -1;
+    public var dataFieldBottomLeftNight as Number = -1;
+    public var dataFieldBottomCenterNight as Number = -1;
+    public var dataFieldBottomRightNight as Number = -1;
+    
+    // Premium Status (Simulated)
+    public var isPremium as Boolean = true;
     
     // Version counter to track changes
     public var version as Number = 0;
@@ -82,6 +97,31 @@ module Core {
 
             val = Application.Properties.getValue("DataFieldBottomRight");
             if (dataFieldBottomRight != val) { dataFieldBottomRight = val; changed = true; }
+
+            // Night Mode
+            val = Application.Properties.getValue("NightStartHour");
+            if (nightStartHour != val) { nightStartHour = val; changed = true; }
+
+            val = Application.Properties.getValue("NightEndHour");
+            if (nightEndHour != val) { nightEndHour = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldTopLeftNight");
+            if (dataFieldTopLeftNight != val) { dataFieldTopLeftNight = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldTopCenterNight");
+            if (dataFieldTopCenterNight != val) { dataFieldTopCenterNight = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldTopRightNight");
+            if (dataFieldTopRightNight != val) { dataFieldTopRightNight = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldBottomLeftNight");
+            if (dataFieldBottomLeftNight != val) { dataFieldBottomLeftNight = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldBottomCenterNight");
+            if (dataFieldBottomCenterNight != val) { dataFieldBottomCenterNight = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldBottomRightNight");
+            if (dataFieldBottomRightNight != val) { dataFieldBottomRightNight = val; changed = true; }
         } catch (e) {
             // Fallback defaults
         }
@@ -89,6 +129,33 @@ module Core {
         if (changed) {
             version++;
         }
+    }
+
+    // Helper to determine which data field to show
+    // position: 0=TL, 1=TC, 2=TR, 3=BL, 4=BC, 5=BR
+    function getDataFieldType(position as Number, isNight as Boolean) as Number {
+        var dayType = 4; // Default None
+        var nightType = -1; // Default Same as Day
+
+        if (position == 0) { dayType = dataFieldTopLeft; nightType = dataFieldTopLeftNight; }
+        else if (position == 1) { dayType = dataFieldTopCenter; nightType = dataFieldTopCenterNight; }
+        else if (position == 2) { dayType = dataFieldTopRight; nightType = dataFieldTopRightNight; }
+        else if (position == 3) { dayType = dataFieldBottomLeft; nightType = dataFieldBottomLeftNight; }
+        else if (position == 4) { dayType = dataFieldBottomCenter; nightType = dataFieldBottomCenterNight; }
+        else if (position == 5) { dayType = dataFieldBottomRight; nightType = dataFieldBottomRightNight; }
+
+        // Free Version: Always return Day Type
+        if (!isPremium) {
+            return dayType;
+        }
+
+        // Paid Version: Check Night Mode
+        if (isNight) {
+            if (nightType == -1) { return dayType; } // Same as Day
+            return nightType; // Override
+        }
+
+        return dayType;
     }
 }
 }

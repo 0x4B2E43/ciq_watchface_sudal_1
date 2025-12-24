@@ -266,7 +266,11 @@ class DotMatrix {
         return cols * (_dotSize + _spacing);
     }
 
-    function getIconWidth() as Number {
+    function getIconWidth(iconId as Number) as Number {
+        if (_icons != null && iconId >= 0 && iconId < _icons.size()) {
+            var cols = _icons[iconId][0].size();
+            return cols * (_dotSize + _spacing);
+        }
         var cols = 7;
         return cols * (_dotSize + _spacing);
     }
@@ -603,11 +607,6 @@ class DotMatrix {
         
         var char = text.toCharArray()[0];
         var unit = _dotSize + _spacing;
-
-        // Special case for '1': Ignore the serif (column 0) and align to the stem (column 1)
-        if (char == '1') {
-            return 1 * 7;
-        }
 
         var pattern = null;
         

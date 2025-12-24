@@ -44,4 +44,10 @@
     <string id="DataFieldStress">Stress</string>
     <string id="DataFieldFloors">Floors</string>
 
+    <string id="NightModeTitle">Night Mode Schedule</string>
+    <string id="NightStartHourTitle">Start Hour (0-23)</string>
+    <string id="NightEndHourTitle">End Hour (0-23)</string>
+    <string id="NightOnlyTitle">Night Data</string>
+    <string id="DataFieldSameAsDay">Same as Day</string>
+
 </strings>

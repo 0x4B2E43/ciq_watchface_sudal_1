@@ -6,10 +6,21 @@
     <property id="DotShape" type="number">1</property>
     <property id="DateFormat" type="number">0</property>
     <property id="DataFieldTopLeft" type="number">0</property>
-    <property id="DataFieldTopCenter" type="number">4</property>
-    <property id="DataFieldTopRight" type="number">4</property>
-    <property id="DataFieldBottomLeft" type="number">4</property>
-    <property id="DataFieldBottomCenter" type="number">4</property>
-    <property id="DataFieldBottomRight" type="number">3</property>
+    <property id="DataFieldTopCenter" type="number">1</property>
+    <property id="DataFieldTopRight" type="number">2</property>
+    <property id="DataFieldBottomLeft" type="number">11</property>
+    <property id="DataFieldBottomCenter" type="number">12</property>
+    <property id="DataFieldBottomRight" type="number">7</property>
+
+    <!-- Night Mode Settings -->
+    <property id="NightStartHour" type="number">22</property>
+    <property id="NightEndHour" type="number">7</property>
+    
+    <property id="DataFieldTopLeftNight" type="number">-1</property>
+    <property id="DataFieldTopCenterNight" type="number">-1</property>
+    <property id="DataFieldTopRightNight" type="number">-1</property>
+    <property id="DataFieldBottomLeftNight" type="number">-1</property>
+    <property id="DataFieldBottomCenterNight" type="number">-1</property>
+    <property id="DataFieldBottomRightNight" type="number">-1</property>
 
 </properties>

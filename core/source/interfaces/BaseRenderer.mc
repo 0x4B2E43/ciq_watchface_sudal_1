@@ -17,7 +17,7 @@ module Core {
             return 0;
         }
 
-        function getIconWidth(size as Symbol) as Number {
+        function getIconWidth(iconId as Number, size as Symbol) as Number {
             return 0;
         }
         

@@ -186,28 +186,55 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     }
 
     function draw(dc as Dc) as Void {
-        // 1. Apply Settings if changed (Do this FIRST)
+        // 1. Calculate Night Mode (Needed for Settings Logic)
+        var isNight = false;
+        if (_settings != null) {
+            var clockTime = System.getClockTime();
+            var hour = clockTime.hour;
+            var start = _settings.nightStartHour;
+            var end = _settings.nightEndHour;
+            
+            if (start < end) {
+                isNight = (hour >= start && hour < end);
+            } else {
+                isNight = (hour >= start || hour < end);
+            }
+        }
+
+        // 2. Apply Settings if changed OR Night Mode changed
+        // We need to check isNight changes too because data fields might swap
         if (_settings != null && _renderer != null) {
+            // TODO: Optimize this to not run every frame if isNight hasn't changed
+            // For now, we rely on setType internal check to avoid heavy lifting
+            
+            _renderer.setColor(_settings.foregroundColor);
+            _renderer.setShape(_settings.dotShape);
+            
+            // Use getDataFieldType(position, isNight)
+            // Positions: 0=TL, 1=TC, 2=TR, 3=BL, 4=BC, 5=BR
+            var tlType = _settings.getDataFieldType(0, isNight);
+            var tcType = _settings.getDataFieldType(1, isNight);
+            var trType = _settings.getDataFieldType(2, isNight);
+            var blType = _settings.getDataFieldType(3, isNight);
+            var bcType = _settings.getDataFieldType(4, isNight);
+            var brType = _settings.getDataFieldType(5, isNight);
+
+            _topLeftElement.setType(tlType);
+            _topCenterElement.setType(tcType);
+            _topRightElement.setType(trType);
+            
+            _bottomLeftElement.setType(blType);
+            _bottomCenterElement.setType(bcType);
+            _bottomRightElement.setType(brType);
+            
             if (_settings.version != _lastSettingsVersion) {
-                _renderer.setColor(_settings.foregroundColor);
-                _renderer.setShape(_settings.dotShape);
-                
-                _topLeftElement.setType(_settings.dataFieldTopLeft);
-                _topCenterElement.setType(_settings.dataFieldTopCenter);
-                _topRightElement.setType(_settings.dataFieldTopRight);
-                
-                _bottomLeftElement.setType(_settings.dataFieldBottomLeft);
-                _bottomCenterElement.setType(_settings.dataFieldBottomCenter);
-                _bottomRightElement.setType(_settings.dataFieldBottomRight);
-                
                 _lastSettingsVersion = _settings.version;
-                
                 // Force layout recalculation
                 _centerX = null; 
             }
         }
 
-        // 2. Calculate Layout if needed (After settings update)
+        // 3. Calculate Layout if needed (After settings update)
         if (_centerX == null) {
             calculateLayout(dc);
         }

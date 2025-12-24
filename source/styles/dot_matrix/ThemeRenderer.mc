@@ -11,8 +11,8 @@ class ThemeRenderer extends Core.BaseRenderer {
     // Size Definitions
     // We map generic sizes (Large, Medium, Small) to specific DotMatrix configurations.
     // [DotSize, Spacing]
-    private const SIZE_LARGE = [8, 2];  // Time
-    private const SIZE_SMALL = [3, 1];  // Status/Suffix/Data/Date
+    private const SIZE_LARGE = [7, 2];  // Time
+    private const SIZE_SMALL = [2, 1];  // Status/Suffix/Data/Date
     private const SIZE_LINES = [2, 1];  // Lines
 
     function initialize() {
@@ -61,9 +61,9 @@ class ThemeRenderer extends Core.BaseRenderer {
         return _dotMatrix.getTextWidth(text);
     }
 
-    function getIconWidth(size as Symbol) as Number {
+    function getIconWidth(iconId as Number, size as Symbol) as Number {
         applySize(size);
-        return _dotMatrix.getIconWidth();
+        return _dotMatrix.getIconWidth(iconId);
     }
 
     function getIconHeight(size as Symbol) as Number {
