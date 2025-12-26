@@ -34,13 +34,8 @@ module Core {
         }
 
         // Calculate total width to center everything
-        var timeWidth = _renderer.getTimeWidth(hours, minutes, :large);
+        // var timeWidth = _renderer.getTimeWidth(hours, minutes, :large);
         
-        var suffixWidth = 0;
-        if (suffix != null) {
-            suffixWidth = _renderer.getTextWidth(suffix, :small);
-        }
-
         // Strategy: Center the TIME portion strictly to the screen center.
         // The Suffix (AM/PM) will hang off to the right.
         
@@ -53,8 +48,9 @@ module Core {
         if (suffix != null) {
             // Calculate where the time ends
             // Time Center is centerX.
-            // Time Right Edge = centerX + (timeWidth / 2).
-            var timeRightX = centerX + (timeWidth / 2);
+            // We use getTimeRightEdgeOffset to find the rightmost pixel of the time string
+            var offset = _renderer.getTimeRightEdgeOffset(hours, minutes, :large);
+            var timeRightX = centerX + offset;
             var suffixX = timeRightX + _suffixGap;
             
             // Align bottom

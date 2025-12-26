@@ -627,11 +627,11 @@ class DotMatrix {
         if (pattern == null) { return 0; }
         
         var rows = pattern.size();
-        var cols = pattern[0].size();
+        var cols = (pattern as Array<Array<Number>>)[0].size();
         
         for (var c = 0; c < cols; c++) {
             for (var r = 0; r < rows; r++) {
-                if (pattern[r][c] == 1) {
+                if ((pattern as Array<Array<Number>>)[r][c] == 1) {
                     // Found the left-most pixel
                     return c * unit;
                 }
