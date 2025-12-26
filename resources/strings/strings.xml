@@ -6,7 +6,6 @@
     <string id="ForegroundColorTitle">Foreground Color</string>
     <string id="MilitaryFormatTitle">Military Format for 24 Hour Time</string>
 
-    <string id="ColorBlack">Black</string>
     <string id="ColorWhite">White</string>
     <string id="ColorMorandiBlue">Haze Blue</string>
     <string id="ColorMorandiGreen">Sage Green</string>
@@ -49,5 +48,8 @@
     <string id="NightEndHourTitle">End Hour (0-23)</string>
     <string id="NightOnlyTitle">Night Data</string>
     <string id="DataFieldSameAsDay">Same as Day</string>
+    
+    <string id="IconColorTitle">Icon Color</string>
+    <string id="ColorDefault">Default</string>
 
 </strings>

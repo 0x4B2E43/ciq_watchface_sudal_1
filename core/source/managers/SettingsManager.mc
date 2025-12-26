@@ -25,6 +25,14 @@ module Core {
     public var dataFieldBottomCenter as Number = 12; // Default Floors
     public var dataFieldBottomRight as Number = 7; // Default Pulse Ox
     
+    // Icon Colors (Default -1: Use Foreground Color)
+    public var iconColorTopLeft as Number = -1;
+    public var iconColorTopCenter as Number = -1;
+    public var iconColorTopRight as Number = -1;
+    public var iconColorBottomLeft as Number = -1;
+    public var iconColorBottomCenter as Number = -1;
+    public var iconColorBottomRight as Number = -1;
+    
     // Night Mode
     public var nightStartHour as Number = 22;
     public var nightEndHour as Number = 7;
@@ -97,6 +105,25 @@ module Core {
 
             val = Application.Properties.getValue("DataFieldBottomRight");
             if (dataFieldBottomRight != val) { dataFieldBottomRight = val; changed = true; }
+
+            // Icon Colors
+            val = Application.Properties.getValue("IconColorTopLeft");
+            if (val != null && iconColorTopLeft != val) { iconColorTopLeft = val; changed = true; }
+            
+            val = Application.Properties.getValue("IconColorTopCenter");
+            if (val != null && iconColorTopCenter != val) { iconColorTopCenter = val; changed = true; }
+            
+            val = Application.Properties.getValue("IconColorTopRight");
+            if (val != null && iconColorTopRight != val) { iconColorTopRight = val; changed = true; }
+            
+            val = Application.Properties.getValue("IconColorBottomLeft");
+            if (val != null && iconColorBottomLeft != val) { iconColorBottomLeft = val; changed = true; }
+            
+            val = Application.Properties.getValue("IconColorBottomCenter");
+            if (val != null && iconColorBottomCenter != val) { iconColorBottomCenter = val; changed = true; }
+            
+            val = Application.Properties.getValue("IconColorBottomRight");
+            if (val != null && iconColorBottomRight != val) { iconColorBottomRight = val; changed = true; }
 
             // Night Mode
             val = Application.Properties.getValue("NightStartHour");

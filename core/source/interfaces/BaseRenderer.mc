@@ -13,6 +13,11 @@ module Core {
             return 0;
         }
 
+        // Returns the offset from the center to the right edge of the time string
+        function getTimeRightEdgeOffset(hours as Number, minutes as Number, size as Symbol) as Number {
+            return getTimeWidth(hours, minutes, size) / 2;
+        }
+
         function getTextWidth(text as String, size as Symbol) as Number {
             return 0;
         }
@@ -43,6 +48,15 @@ module Core {
         }
 
         function drawIcon(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol) as Void {
+        }
+
+        // Optional: Draw icon with specific color
+        function drawIconWithColor(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol, color as Number) as Void {
+            // Default implementation falls back to standard drawIcon (ignoring color if not supported)
+            // or sets color if possible.
+            // Since BaseRenderer doesn't know about internal color state, we can't easily "restore" it.
+            // But subclasses should implement this.
+            drawIcon(dc, x, y, iconId, size);
         }
 
         function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {

@@ -47,7 +47,6 @@ module Core {
     private const DEBUG = false;
 
     // --- Update Frequency Configuration (ms) ---
-    private const FREQ_REALTIME = 0;        // Always (HR)
     private const FREQ_FAST = 1000;         // 1 sec (Steps)
     private const FREQ_NORMAL = 5000;       // 5 sec (Battery, System)
     private const FREQ_SLOW = 60000;        // 1 min (Weather, History)

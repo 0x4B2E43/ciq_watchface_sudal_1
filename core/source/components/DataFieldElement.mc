@@ -9,6 +9,7 @@ module Core {
         private var _type as Number; // 0: Bat, 1: Steps, 2: Cal, 3: HR, 4: None
         private var _anchor as Number; // 0: Left, 1: Right
         private var _font as Symbol;
+        private var _iconColor as Number = -1; // -1 means use default/foreground color
 
         private var _lastVal as Float = -1.0; // Use Float to cover both Number and Float
         private var _cachedStr as String = "";
@@ -27,6 +28,10 @@ module Core {
                 _lastVal = -1.0; // Force refresh
                 _cachedStr = "";
             }
+        }
+        
+        function setIconColor(color as Number) as Void {
+            _iconColor = color;
         }
 
         function getHeight() as Number {
@@ -171,7 +176,16 @@ module Core {
             var textY = y + (maxHeight - textHeight) / 2;
             
             // Always draw Icon then Text (Left Icon, Right Value)
-            _renderer.drawIcon(dc, startX, iconY, iconId, _font);
+            if (_iconColor != -1) {
+                _renderer.drawIconWithColor(dc, startX, iconY, iconId, _font, _iconColor);
+            } else {
+                _renderer.drawIcon(dc, startX, iconY, iconId, _font);
+            }
+            
+            // Text always uses default color (set by renderer before calling draw)
+            // But wait, drawIconWithColor might change the color.
+            // We should ensure text color is correct.
+            // The renderer usually sets the color at the start of drawText.
             _renderer.drawText(dc, startX + iconWidth + gap, textY, _cachedStr, _font);
         }
     }

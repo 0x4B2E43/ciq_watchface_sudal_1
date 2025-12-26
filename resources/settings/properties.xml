@@ -1,7 +1,7 @@
 <properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
     <property id="BackgroundColor" type="number">0x000000</property>
-    <property id="ForegroundColor" type="number">0xFF0000</property>
+    <property id="ForegroundColor" type="number">0xFFFFFF</property>
     <property id="UseMilitaryFormat" type="boolean">false</property>
     <property id="DotShape" type="number">1</property>
     <property id="DateFormat" type="number">0</property>
@@ -11,6 +11,14 @@
     <property id="DataFieldBottomLeft" type="number">11</property>
     <property id="DataFieldBottomCenter" type="number">12</property>
     <property id="DataFieldBottomRight" type="number">7</property>
+
+    <!-- Icon Colors (-1: Default/Foreground) -->
+    <property id="IconColorTopLeft" type="number">-1</property>
+    <property id="IconColorTopCenter" type="number">-1</property>
+    <property id="IconColorTopRight" type="number">-1</property>
+    <property id="IconColorBottomLeft" type="number">-1</property>
+    <property id="IconColorBottomCenter" type="number">-1</property>
+    <property id="IconColorBottomRight" type="number">-1</property>
 
     <!-- Night Mode Settings -->
     <property id="NightStartHour" type="number">22</property>

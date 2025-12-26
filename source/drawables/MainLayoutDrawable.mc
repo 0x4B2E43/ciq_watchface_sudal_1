@@ -50,11 +50,8 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     
     private var _lastSettingsVersion as Number = -1;
 
-    function initialize() {
-        var dictionary = {
-            :identifier => "MainLayoutDrawable"
-        };
-        Drawable.initialize(dictionary);
+    function initialize(params as Dictionary?) {
+        Drawable.initialize(params);
         
         // Initialize Renderer (This is the only place coupled to DotMatrix style)
         // In a real multi-style build, this could be injected or factory-created.
@@ -227,6 +224,15 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             _bottomCenterElement.setType(bcType);
             _bottomRightElement.setType(brType);
             
+            // Apply Icon Colors
+            _topLeftElement.setIconColor(_settings.iconColorTopLeft);
+            _topCenterElement.setIconColor(_settings.iconColorTopCenter);
+            _topRightElement.setIconColor(_settings.iconColorTopRight);
+            
+            _bottomLeftElement.setIconColor(_settings.iconColorBottomLeft);
+            _bottomCenterElement.setIconColor(_settings.iconColorBottomCenter);
+            _bottomRightElement.setIconColor(_settings.iconColorBottomRight);
+            
             if (_settings.version != _lastSettingsVersion) {
                 _lastSettingsVersion = _settings.version;
                 // Force layout recalculation
@@ -239,8 +245,19 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             calculateLayout(dc);
         }
 
+        // 4. Update Burn-in Offset (Only in Low Power)
+        var burnInManager = Core.BurnInManager.getInstance();
+        if (burnInManager.isLowPower()) {
+            burnInManager.updateOffsets();
+        }
+
         if (_renderer != null) {
             var lineWidth = _width - (2 * MARGIN);
+
+            // Apply Offsets
+            var offsets = burnInManager.getOffsets();
+            var drawX = _centerX + offsets[0];
+            var drawY = _centerY + offsets[1];
 
             // --- 1. Draw Time (Center) ---
             if (_timeElement != null) {
@@ -248,9 +265,14 @@ class MainLayoutDrawable extends WatchUi.Drawable {
                 if (_settings != null) {
                     is24Hour = _settings.is24Hour;
                 }
-                _timeElement.draw(dc, _centerX, _centerY, is24Hour);
+                _timeElement.draw(dc, drawX, drawY, is24Hour);
             }
             
+            // In Low Power Mode, we ONLY draw the time to save pixels and prevent burn-in
+            if (burnInManager.isLowPower()) {
+                return;
+            }
+
             // --- 2. Draw Dashed Lines ---
             _renderer.drawDashedLine(dc, MARGIN, _line1Y, lineWidth, :lines);
             _renderer.drawDashedLine(dc, MARGIN, _line2Y, lineWidth, :lines);

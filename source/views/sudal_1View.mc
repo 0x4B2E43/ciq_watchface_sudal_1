@@ -40,8 +40,12 @@ class sudal_1View extends WatchUi.WatchFace {
     }
 
     function onExitSleep() as Void {
+        Core.BurnInManager.getInstance().setLowPowerMode(false);
+        WatchUi.requestUpdate();
     }
 
     function onEnterSleep() as Void {
+        Core.BurnInManager.getInstance().setLowPowerMode(true);
+        WatchUi.requestUpdate();
     }
 }

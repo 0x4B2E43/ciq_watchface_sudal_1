@@ -120,6 +120,40 @@ class ThemeRenderer extends Core.BaseRenderer {
         return visualWH + gap + visualWC + gap + visualWM;
     }
 
+    function getTimeRightEdgeOffset(hours as Number, minutes as Number, size as Symbol) as Number {
+        // Calculate metrics similar to getTimeWidth but using getTextWidth for accuracy if possible
+        // Since we don't have dc here, we rely on DotMatrix logic or hardcoded values.
+        // Let's use the same logic as getTimeWidth for consistency.
+        
+        var mStr = minutes.format("%02d");
+        
+        var colonWidth = 9;
+        var spacing = 2;
+        var gap = 14;
+        
+        if (size == :small) {
+            colonWidth = 3;
+            spacing = 1;
+            gap = 4;
+        }
+        
+        // Note: This assumes fixed width digits. If "1" is narrower, this will be slightly off.
+        // But since we are switching to Colon Centering, the Right Edge is determined by the Minutes side.
+        // Right Edge = Center + (ColonWidth/2) + Gap + MinutesWidth
+        
+        // If we want to be precise about "1", we should use getTextWidth.
+        // But getTextWidth requires applySize side effect? Yes.
+        
+        var wM = getTextWidth(mStr, size); // This uses DotMatrix logic which handles "1" correctly
+        
+        var visualWM = wM - spacing; // getTextWidth likely includes spacing? 
+        // DotMatrix.getTextWidth sums (width + spacing). So yes.
+        
+        var visualWC = colonWidth; // Colon width without spacing
+        
+        return (visualWC / 2) + gap + visualWM;
+    }
+
     function getTextWidth(text as String, size as Symbol) as Number {
         // Use DotMatrix logic for width calculation as it matches our font generation logic
         applySize(size);
@@ -183,33 +217,37 @@ class ThemeRenderer extends Core.BaseRenderer {
         var colon = ":";
         
         var wH = dc.getTextWidthInPixels(hStr, font);
-        var wM = dc.getTextWidthInPixels(mStr, font);
         var wC = dc.getTextWidthInPixels(colon, font);
         
         // Fix: Subtract spacing from widths because getTextWidthInPixels includes trailing spacing (xadvance)
         // We want the visual width for centering.
         var visualWH = wH - spacing;
-        var visualWM = wM - spacing;
         var visualWC = wC - spacing;
         
-        // Total Visual Width
-        var totalWidth = visualWH + gap + visualWC + gap + visualWM;
+        // Strategy: Center the Colon
+        // This ensures the layout is stable regardless of digit widths (e.g. "1" vs "0")
         
-        var startX = x - (totalWidth / 2);
-        var currentX = startX;
+        // Colon starts at: Center - (ColonWidth / 2)
+        // Note: visualWC is 9. 9/2 = 4. So x-4.
+        var colonX = x - (visualWC / 2);
+        
+        // Hours ends at: ColonX - Gap
+        // Hours starts at: ColonX - Gap - HoursWidth
+        var hoursX = colonX - gap - visualWH;
+        
+        // Minutes starts at: ColonX + ColonWidth + Gap
+        var minutesX = colonX + visualWC + gap;
         
         dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
         
         // Draw Hours
-        dc.drawText(currentX, y, font, hStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        currentX += visualWH + gap;
+        dc.drawText(hoursX, y, font, hStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         
         // Draw Colon
-        dc.drawText(currentX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        currentX += visualWC + gap;
+        dc.drawText(colonX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         
         // Draw Minutes
-        dc.drawText(currentX, y, font, mStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(minutesX, y, font, mStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function drawText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
@@ -257,6 +295,19 @@ class ThemeRenderer extends Core.BaseRenderer {
         
         dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    function drawIconWithColor(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol, color as Number) as Void {
+        var font = getFont(size);
+        var iconChar = (0xE000 + iconId).toChar().toString();
+        
+        // Use specific color for this icon
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
+        
+        // Restore default color? 
+        // It's better if the next draw call sets its own color, but to be safe:
+        // dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
     }
 
     function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {
