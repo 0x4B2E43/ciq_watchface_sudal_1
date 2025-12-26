@@ -20,7 +20,7 @@ class ThemeRenderer extends Core.BaseRenderer {
     private var _fontSmallCircle;
     private var _fontSmallSquare;
     
-    private var _shape as Number = 0; // 0: Circle, 1: Square
+    private var _shape as Number = 1; // 0: Circle, 1: Square
 
     function initialize() {
         BaseRenderer.initialize();

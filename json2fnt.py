@@ -15,6 +15,7 @@ def generate_font(
     output_name: str,
     dot_size: int,
     dot_spacing: int,
+    char_spacing: int,
     shape: str = "circle",
 ) -> None:
     """Generates a bitmap font (.fnt and .png) from JSON patterns.
@@ -24,9 +25,15 @@ def generate_font(
         output_name: Base name for the output files.
         dot_size: Size of each dot in pixels.
         dot_spacing: Spacing between dots in pixels.
+        char_spacing: Spacing between characters in pixels. If None, uses dot_spacing.
         shape: Shape of the dots ('circle' or 'square').
     """
-    print(f"Generating {output_name} (size={dot_size}, spacing={dot_spacing})...")
+    if char_spacing is None:
+        char_spacing = dot_spacing
+
+    print(
+        f"Generating {output_name} (size={dot_size}, spacing={dot_spacing}, char_spacing={char_spacing})..."
+    )
 
     # 1. Prepare character data
     chars = {}
@@ -129,8 +136,8 @@ def generate_font(
 
         # FNT Character Line
         char_id = ord(char_key)
-        # xadvance includes dot_spacing to prevent characters from touching when rendered
-        x_adv = char_w + dot_spacing
+        # xadvance includes char_spacing to prevent characters from touching when rendered
+        x_adv = char_w + char_spacing
 
         line = (
             f"char id={char_id} x={start_x} y={font_height_padding} "
@@ -161,18 +168,38 @@ def main():
 
         # Large Fonts (7x7 dots)
         generate_font(
-            data, "font_large_circle", dot_size=7, dot_spacing=2, shape="circle"
+            data,
+            "font_large_circle",
+            dot_size=7,
+            dot_spacing=2,
+            char_spacing=7,
+            shape="circle",
         )
         generate_font(
-            data, "font_large_square", dot_size=7, dot_spacing=2, shape="square"
+            data,
+            "font_large_square",
+            dot_size=7,
+            dot_spacing=2,
+            char_spacing=7,
+            shape="square",
         )
 
         # Small Fonts (2x2 dots)
         generate_font(
-            data, "font_small_circle", dot_size=2, dot_spacing=1, shape="circle"
+            data,
+            "font_small_circle",
+            dot_size=2,
+            dot_spacing=1,
+            char_spacing=1,
+            shape="circle",
         )
         generate_font(
-            data, "font_small_square", dot_size=2, dot_spacing=1, shape="square"
+            data,
+            "font_small_square",
+            dot_size=2,
+            dot_spacing=1,
+            char_spacing=1,
+            shape="square",
         )
 
     except FileNotFoundError:

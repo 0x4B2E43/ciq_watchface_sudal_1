@@ -4,8 +4,8 @@
 
     <string id="BackgroundColorTitle">Background Color</string>
     <string id="ForegroundColorTitle">Foreground Color</string>
-    <string id="MilitaryFormatTitle">Military Format for 24 Hour Time</string>
 
+    <string id="ColorBlack">Black</string>
     <string id="ColorWhite">White</string>
     <string id="ColorMorandiBlue">Haze Blue</string>
     <string id="ColorMorandiGreen">Sage Green</string>

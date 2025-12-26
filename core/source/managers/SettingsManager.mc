@@ -13,7 +13,6 @@ module Core {
 
     // Cached settings values (Public access to save getter function call overhead).
     public var is24Hour as Boolean = true;
-    public var useMilitaryFormat as Boolean = false;
     public var foregroundColor as Number = 0xFFFFFF;
     public var backgroundColor as Number = 0x000000;
     public var dotShape as Number = 1; // 0: Circle, 1: Square
@@ -73,10 +72,7 @@ module Core {
 
         // Read Properties (This operation is slow, so do it only when changed).
         try {
-            var val = Application.Properties.getValue("UseMilitaryFormat");
-            if (useMilitaryFormat != val) { useMilitaryFormat = val; changed = true; }
-            
-            val = Application.Properties.getValue("ForegroundColor");
+            var val = Application.Properties.getValue("ForegroundColor");
             if (foregroundColor != val) { foregroundColor = val; changed = true; }
             
             val = Application.Properties.getValue("BackgroundColor");
