@@ -131,6 +131,16 @@ module Core {
         }
     }
 
+    // Save a setting and update the cache
+    function setAndSaveValue(key as String, value as Object?) as Void {
+        try {
+            Application.Properties.setValue(key, value);
+            loadSettings(); // Reload to update cache and version
+        } catch (e) {
+            System.println("Error saving setting: " + key);
+        }
+    }
+
     // Helper to determine which data field to show
     // position: 0=TL, 1=TC, 2=TR, 3=BL, 4=BC, 5=BR
     function getDataFieldType(position as Number, isNight as Boolean) as Number {

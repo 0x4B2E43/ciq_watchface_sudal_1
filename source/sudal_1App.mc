@@ -23,6 +23,11 @@ class sudal_1App extends Application.AppBase {
         return [ new sudal_1View() ];
     }
 
+    // Return the settings view and delegate for the app
+    function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
+        return [ new OnDeviceSettingsMenu(), new OnDeviceSettingsMenuDelegate() ];
+    }
+
     // New app settings have been received so trigger a UI update
     function onSettingsChanged() as Void {
         // Update cached settings
