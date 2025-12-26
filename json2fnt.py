@@ -1,125 +1,183 @@
 import json
+import os
+from typing import Any, Dict
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-# ================= 設定區 =================
-OUTPUT_NAME = "custom_pixel_font"  # 輸出的檔名
-FONT_HEIGHT_PADDING = 1  # 字體上下留白
-CHAR_SPACING = 1  # 字元間距
-# ========================================
+# Constants
+JSON_PATH = os.path.join("resources", "json", "patterns.json")
+FONTS_DIR = os.path.join("resources", "fonts")
+ICON_START_CODE = 0xE000
 
 
-def generate_font(json_data):
-    # 1. 整理所有字元數據
+def generate_font(
+    json_data: Dict[str, Any],
+    output_name: str,
+    dot_size: int,
+    dot_spacing: int,
+    shape: str = "circle",
+) -> None:
+    """Generates a bitmap font (.fnt and .png) from JSON patterns.
+
+    Args:
+        json_data: Dictionary containing font patterns (digits, letters, icons).
+        output_name: Base name for the output files.
+        dot_size: Size of each dot in pixels.
+        dot_spacing: Spacing between dots in pixels.
+        shape: Shape of the dots ('circle' or 'square').
+    """
+    print(f"Generating {output_name} (size={dot_size}, spacing={dot_spacing})...")
+
+    # 1. Prepare character data
     chars = {}
 
-    # 處理數字 (patterns) -> ASCII 48('0') 到 57('9')
-    if "patterns" in json_data:
-        for idx, grid in enumerate(json_data["patterns"]):
+    # Digits (0-9)
+    if "digits" in json_data:
+        for idx, grid in enumerate(json_data["digits"]):
             chars[str(idx)] = grid
 
-    # 處理大寫字母 (letters)
+    # Letters (A-Z, etc.)
     if "letters" in json_data:
         for char, grid in json_data["letters"].items():
             chars[char] = grid
 
-    # 處理冒號 (colon)
+    # Colon
     if "colon" in json_data:
         chars[":"] = json_data["colon"]
 
-    # 處理百分比與符號
-    # 你的 JSON 裡面有 "%", "^" 等等，直接讀入即可
+    # Icons (Mapped to Private Use Area starting at 0xE000)
+    if "icons" in json_data:
+        for idx, grid in enumerate(json_data["icons"]):
+            chars[chr(ICON_START_CODE + idx)] = grid
 
-    # 2. 計算圖片尺寸
-    # 我們將所有字元排成一行 (這是最簡單的 Atlas 策略)
+    # Space (Hardcoded 3-column width, empty grid)
+    space_rows = 7
+    space_cols = 3
+    chars[" "] = [[0] * space_cols for _ in range(space_rows)]
+
+    # 2. Calculate dimensions
+    unit = dot_size + dot_spacing
     total_width = 0
-    max_height = 0
-
-    char_meta = {}  # 存儲每個字的 x, y, w, h, xoff, yoff, xadv
+    max_height_pixels = 0
+    char_meta = {}
 
     for char_key, grid in chars.items():
-        h = len(grid)
-        w = len(grid[0]) if h > 0 else 0
+        rows = len(grid)
+        cols = len(grid[0]) if rows > 0 else 0
 
-        # 記錄這個字的資訊
-        char_meta[char_key] = {"width": w, "height": h, "x": total_width}
+        # Calculate pixel dimensions
+        px_w = cols * unit
+        px_h = rows * unit
 
-        total_width += w + CHAR_SPACING
-        if h > max_height:
-            max_height = h
+        char_meta[char_key] = {
+            "width": px_w,
+            "height": px_h,
+            "x": total_width,
+            "grid": grid,
+        }
 
-    # 加上上下留白
-    final_height = max_height + (FONT_HEIGHT_PADDING * 2)
+        # Add 1px spacing between characters in the texture to prevent bleeding
+        total_width += px_w + 1
+        if px_h > max_height_pixels:
+            max_height_pixels = px_h
 
-    # 3. 建立圖片 (RGBA, 透明底)
+    # Add vertical padding
+    font_height_padding = 1
+    final_height = max_height_pixels + (font_height_padding * 2)
+
+    # 3. Create Image (RGBA, Transparent)
     img = Image.new("RGBA", (total_width, final_height), (255, 255, 255, 0))
-    pixels = img.load()
+    draw = ImageDraw.Draw(img)
 
-    # 4. 開始繪製
-    current_x = 0
+    # 4. Draw and Generate FNT data
     fnt_output = []
 
     # FNT Header
     fnt_output.append(
-        f'info face="{OUTPUT_NAME}" size={max_height} bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=1,1'
+        f'info face="{output_name}" size={max_height_pixels} bold=0 italic=0 '
+        f'charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1'
     )
     fnt_output.append(
-        f"common lineHeight={final_height} base={max_height} scaleW={total_width} scaleH={final_height} pages=1 packed=0"
+        f"common lineHeight={final_height} base={max_height_pixels} "
+        f"scaleW={total_width} scaleH={final_height} pages=1 packed=0"
     )
-    fnt_output.append(f'page id=0 file="{OUTPUT_NAME}.png"')
+    fnt_output.append(f'page id=0 file="{output_name}.png"')
     fnt_output.append(f"chars count={len(chars)}")
 
-    for char_key, grid in chars.items():
-        meta = char_meta[char_key]
+    for char_key, meta in char_meta.items():
+        start_x = meta["x"]
         char_w = meta["width"]
         char_h = meta["height"]
-        start_x = meta["x"]
+        grid = meta["grid"]
 
-        # 繪製像素 (白色)
-        # 你的資料 1=亮, 0=暗
-        for r in range(char_h):
-            for c in range(char_w):
+        rows = len(grid)
+        cols = len(grid[0]) if rows > 0 else 0
+
+        # Draw dots
+        for r in range(rows):
+            for c in range(cols):
                 if grid[r][c] == 1:
-                    # 在 Garmin 中通常字體是白色，透過 setColor 染色
-                    # 這裡畫純白，Alpha 255
-                    pixels[start_x + c, r + FONT_HEIGHT_PADDING] = (255, 255, 255, 255)
+                    x0 = start_x + c * unit
+                    y0 = font_height_padding + r * unit
+                    x1 = x0 + dot_size - 1
+                    y1 = y0 + dot_size - 1
 
-        # 產生 FNT 這一行的資料
-        # ASCII ID
+                    if shape == "square":
+                        draw.rectangle([x0, y0, x1, y1], fill=(255, 255, 255, 255))
+                    else:
+                        draw.ellipse([x0, y0, x1, y1], fill=(255, 255, 255, 255))
+
+        # FNT Character Line
         char_id = ord(char_key)
+        # xadvance includes dot_spacing to prevent characters from touching when rendered
+        x_adv = char_w + dot_spacing
 
         line = (
-            f"char id={char_id} x={start_x} y={FONT_HEIGHT_PADDING} "
+            f"char id={char_id} x={start_x} y={font_height_padding} "
             f"width={char_w} height={char_h} xoffset=0 yoffset=0 "
-            f"xadvance={char_w + 1} page=0 chnl=15"
+            f"xadvance={x_adv} page=0 chnl=15"
         )
         fnt_output.append(line)
 
-    # 5. 輸出檔案
-    # 儲存 PNG
-    img.save(f"{OUTPUT_NAME}.png")
-    print(f"Generated image: {OUTPUT_NAME}.png ({total_width}x{final_height})")
+    # 5. Save Files
+    output_png_path = os.path.join(FONTS_DIR, f"{output_name}.png")
+    output_fnt_path = os.path.join(FONTS_DIR, f"{output_name}.fnt")
 
-    # 儲存 FNT
-    with open(f"{OUTPUT_NAME}.fnt", "w", encoding="utf-8") as f:
+    img.save(output_png_path)
+    with open(output_fnt_path, "w", encoding="utf-8") as f:
         f.write("\n".join(fnt_output))
-    print(f"Generated font info: {OUTPUT_NAME}.fnt")
+
+    print(f"Saved: {output_png_path} & {output_fnt_path}")
 
 
-# ================= 執行區 =================
-# 將你的 JSON 貼在這裡或是從檔案讀取
-# 為了示範，假設你的 json 檔案叫做 source_font.json
+def main():
+    if not os.path.exists(FONTS_DIR):
+        os.makedirs(FONTS_DIR)
+        print(f"Created directory: {FONTS_DIR}")
 
-try:
-    with open("resources/json/patterns.json", "r", encoding="utf-8") as f:
-        data = json.load(f)
+    try:
+        with open(JSON_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
 
-    print("Processing Large Font...")
-    # 這裡你可以選擇要處理 letters 還是 lettersSmall
-    # 如果要分開存成兩個字體檔，要改一下邏輯
-    # 這裡示範產生標準大小 (patterns + letters + colon)
+        # Large Fonts (7x7 dots)
+        generate_font(
+            data, "font_large_circle", dot_size=7, dot_spacing=2, shape="circle"
+        )
+        generate_font(
+            data, "font_large_square", dot_size=7, dot_spacing=2, shape="square"
+        )
 
-    generate_font(data)
+        # Small Fonts (2x2 dots)
+        generate_font(
+            data, "font_small_circle", dot_size=2, dot_spacing=1, shape="circle"
+        )
+        generate_font(
+            data, "font_small_square", dot_size=2, dot_spacing=1, shape="square"
+        )
 
-except FileNotFoundError:
-    print("錯誤: 請把你的 JSON 存成 source_font.json 放在同一個資料夾")
+    except FileNotFoundError:
+        print(f"Error: Could not find {JSON_PATH}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,3 +1,6 @@
 <fonts>
-    <font id="CustomPixelFont" filename="custom_pixel_font.fnt" />
+    <font id="FontLargeCircle" filename="font_large_circle.fnt" />
+    <font id="FontLargeSquare" filename="font_large_square.fnt" />
+    <font id="FontSmallCircle" filename="font_small_circle.fnt" />
+    <font id="FontSmallSquare" filename="font_small_square.fnt" />
 </fonts>

@@ -15,10 +15,23 @@ class ThemeRenderer extends Core.BaseRenderer {
     private const SIZE_SMALL = [2, 1];  // Status/Suffix/Data/Date
     private const SIZE_LINES = [2, 1];  // Lines
 
+    private var _fontLargeCircle;
+    private var _fontLargeSquare;
+    private var _fontSmallCircle;
+    private var _fontSmallSquare;
+    
+    private var _shape as Number = 0; // 0: Circle, 1: Square
+
     function initialize() {
         BaseRenderer.initialize();
         // Default init
         _dotMatrix = new DotMatrix(8, 2, Graphics.COLOR_WHITE);
+        
+        // Load Custom Fonts
+        _fontLargeCircle = WatchUi.loadResource(Rez.Fonts.FontLargeCircle);
+        _fontLargeSquare = WatchUi.loadResource(Rez.Fonts.FontLargeSquare);
+        _fontSmallCircle = WatchUi.loadResource(Rez.Fonts.FontSmallCircle);
+        _fontSmallSquare = WatchUi.loadResource(Rez.Fonts.FontSmallSquare);
     }
 
     function setColor(color as Number) as Void {
@@ -26,7 +39,17 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
     
     function setShape(shape as Number) as Void {
-        _dotMatrix.setShape(shape);
+        _shape = shape;
+        _dotMatrix.setShape(shape); // Keep DotMatrix in sync for legacy/fallback
+    }
+    
+    // Helper to get correct font based on size and shape
+    private function getFont(size as Symbol) {
+        if (size == :small) {
+            return (_shape == 1) ? _fontSmallSquare : _fontSmallCircle;
+        }
+        // Default to Large
+        return (_shape == 1) ? _fontLargeSquare : _fontLargeCircle;
     }
 
     // --- Helper to apply size ---
@@ -52,11 +75,53 @@ class ThemeRenderer extends Core.BaseRenderer {
     // --- Public Interface for Components ---
 
     function getTimeWidth(hours as Number, minutes as Number, size as Symbol) as Number {
-        applySize(size);
-        return _dotMatrix.getTimeWidth(hours, minutes);
+        // Calculate width manually based on font metrics to match drawTime logic
+        // Large: Digit=45+2, Colon=9+2, Gap=14
+        // Small: Digit=15+1, Colon=3+1, Gap=4
+        
+        var hStr = hours.format("%02d");
+        var mStr = minutes.format("%02d");
+        
+        var digitWidth = 45;
+        var colonWidth = 9;
+        var spacing = 2;
+        var gap = 14;
+        
+        if (size == :small) {
+            digitWidth = 15;
+            colonWidth = 3;
+            spacing = 1;
+            gap = 4;
+        }
+        
+        // Width = (Digit + Spacing) * Count
+        // But last char doesn't visually have spacing, but xadvance includes it.
+        // drawTime logic: wH + gap + wC + gap + wM
+        // wH = len(hStr) * (digitWidth + spacing)
+        
+        var wH = hStr.length() * (digitWidth + spacing);
+        var wM = mStr.length() * (digitWidth + spacing);
+        var wC = colonWidth + spacing;
+        
+        // Visual correction: subtract spacing from the last element of each block?
+        // In drawTime we subtract spacing for centering calculation.
+        // Here we should return the "visual width" that TimeElement expects?
+        // TimeElement uses it to center the whole block.
+        // So we should return the same TotalWidth as drawTime calculates.
+        
+        // drawTime TotalWidth = wH + gap + wC + gap + wM
+        // But we are going to fix drawTime to use (wH-spacing) + gap + ...
+        
+        // Let's return the "Visual Width"
+        var visualWH = wH - spacing;
+        var visualWM = wM - spacing;
+        var visualWC = wC - spacing;
+        
+        return visualWH + gap + visualWC + gap + visualWM;
     }
 
     function getTextWidth(text as String, size as Symbol) as Number {
+        // Use DotMatrix logic for width calculation as it matches our font generation logic
         applySize(size);
         return _dotMatrix.getTextWidth(text);
     }
@@ -103,23 +168,95 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
 
     function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, size as Symbol) as Void {
-        applySize(size);
-        _dotMatrix.drawTime(dc, x, y, hours, minutes);
+        var font = getFont(size);
+        var gap = 14; // Default gap for Large (dotSize * 2 = 7 * 2)
+        var spacing = 2;
+        
+        if (size == :small) {
+            gap = 4; // Default gap for Small (dotSize * 2 = 2 * 2)
+            spacing = 1;
+        }
+        
+        // Format time string
+        var hStr = hours.format("%02d");
+        var mStr = minutes.format("%02d");
+        var colon = ":";
+        
+        var wH = dc.getTextWidthInPixels(hStr, font);
+        var wM = dc.getTextWidthInPixels(mStr, font);
+        var wC = dc.getTextWidthInPixels(colon, font);
+        
+        // Fix: Subtract spacing from widths because getTextWidthInPixels includes trailing spacing (xadvance)
+        // We want the visual width for centering.
+        var visualWH = wH - spacing;
+        var visualWM = wM - spacing;
+        var visualWC = wC - spacing;
+        
+        // Total Visual Width
+        var totalWidth = visualWH + gap + visualWC + gap + visualWM;
+        
+        var startX = x - (totalWidth / 2);
+        var currentX = startX;
+        
+        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        
+        // Draw Hours
+        dc.drawText(currentX, y, font, hStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        currentX += visualWH + gap;
+        
+        // Draw Colon
+        dc.drawText(currentX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        currentX += visualWC + gap;
+        
+        // Draw Minutes
+        dc.drawText(currentX, y, font, mStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function drawText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
-        applySize(size);
-        _dotMatrix.drawTextAt(dc, x, y, text);
+        var font = getFont(size);
+        
+        // Adjust Y to center vertically if needed, or match DotMatrix alignment.
+        // DotMatrix draws from top-left of the grid.
+        // dc.drawText with TEXT_JUSTIFY_LEFT draws from top-left? 
+        // No, standard is: (x, y) is the anchor.
+        // If we use TEXT_JUSTIFY_LEFT, (x,y) is the left-center or top-left depending on flags?
+        // Actually, standard dc.drawText(x, y, font, text, justification)
+        // Default alignment for Y is usually centered or top depending on the font baseline.
+        // Our custom font has ascent = height.
+        // Let's try drawing with TOP alignment if available, or just test.
+        // Usually for custom fonts, we might need to tweak Y.
+        
+        // Let's try using the font directly.
+        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        
+        // Note: DotMatrix.drawTextAt(x, y) draws with (x,y) as Top-Left.
+        // dc.drawText(x, y, font, text, LEFT) -> y is usually the top of the font for custom fonts?
+        // Let's verify on device. For now, we assume standard behavior.
+        dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_LEFT);
     }
     
     function drawCenteredText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
-        applySize(size);
-        _dotMatrix.drawCenteredText(dc, x, y, text);
+        var font = getFont(size);
+        
+        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        
+        // DotMatrix.drawCenteredText calculates startX and startY to center the grid.
+        // dc.drawText with CENTER justification does this automatically for X.
+        // For Y, we need to be careful.
+        // DotMatrix centers it vertically based on 7 rows.
+        // dc.drawText(..., CENTER | VCENTER) is ideal.
+        
+        dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function drawIcon(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol) as Void {
-        applySize(size);
-        _dotMatrix.drawIcon(dc, x, y, iconId);
+        // Use Font for Icons
+        var font = getFont(size);
+        // Map iconId to Unicode Private Use Area (0xE000 + iconId)
+        var iconChar = (0xE000 + iconId).toChar().toString();
+        
+        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
     function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {

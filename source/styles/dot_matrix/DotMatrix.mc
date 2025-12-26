@@ -5,8 +5,8 @@ import Toybox.WatchUi;
 class DotMatrix {
 
     // Patterns loaded from JSON
-    static var _patterns as Array<Array<Array<Number>>>?;
-    static var _patternsSmall as Array<Array<Array<Number>>>?;
+    static var _digits as Array<Array<Array<Number>>>?;
+    static var _digitsSmall as Array<Array<Array<Number>>>?;
     static var _letters as Dictionary?;
     static var _lettersSmall as Dictionary?;
     static var _colon as Array<Array<Number>>?;
@@ -30,15 +30,15 @@ class DotMatrix {
         _color = color;
         _cache = {};
         
-        if (_patterns == null) {
+        if (_digits == null) {
             loadPatterns();
         }
     }
     
     private function loadPatterns() as Void {
         var json = WatchUi.loadResource(Rez.JsonData.DotMatrixPatterns) as Dictionary;
-        _patterns = json["patterns"] as Array<Array<Array<Number>>>;
-        _patternsSmall = json["patternsSmall"] as Array<Array<Array<Number>>>;
+        _digits = json["digits"] as Array<Array<Array<Number>>>;
+        _digitsSmall = json["digitsSmall"] as Array<Array<Array<Number>>>;
         _letters = json["letters"] as Dictionary;
         _lettersSmall = json["lettersSmall"] as Dictionary;
         _colon = json["colon"] as Array<Array<Number>>;
@@ -105,9 +105,9 @@ class DotMatrix {
         var pattern = null;
         if (isDigit) {
             if (key instanceof Number && key >= 0 && key <= 9) {
-                var patterns = _patterns;
-                if (patterns != null) {
-                    pattern = patterns[key];
+                var digits = _digits;
+                if (digits != null) {
+                    pattern = digits[key];
                 }
             }
         } else {
@@ -614,8 +614,8 @@ class DotMatrix {
         var s = char.toString();
         if (s.toNumber() != null) {
             var digit = s.toNumber();
-            if (_patterns != null && digit >= 0 && digit <= 9) {
-                pattern = _patterns[digit];
+            if (_digits != null && digit >= 0 && digit <= 9) {
+                pattern = _digits[digit];
             }
         } else {
             // Check letters

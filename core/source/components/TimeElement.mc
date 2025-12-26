@@ -41,22 +41,29 @@ module Core {
             suffixWidth = _renderer.getTextWidth(suffix, :small);
         }
 
-        var totalWidth = timeWidth + (suffix != null ? (_suffixGap + suffixWidth) : 0);
-        var startX = centerX - (totalWidth / 2);
-
+        // Strategy: Center the TIME portion strictly to the screen center.
+        // The Suffix (AM/PM) will hang off to the right.
+        
         // Draw Time
-        var timeCenterX = startX + (timeWidth / 2);
-        _renderer.drawTime(dc, timeCenterX, centerY, hours, minutes, :large);
+        // drawTime expects x to be the CENTER of the time string.
+        // So we just pass centerX directly.
+        _renderer.drawTime(dc, centerX, centerY, hours, minutes, :large);
 
         // Draw Suffix
         if (suffix != null) {
-            var suffixX = startX + timeWidth + _suffixGap;
+            // Calculate where the time ends
+            // Time Center is centerX.
+            // Time Right Edge = centerX + (timeWidth / 2).
+            var timeRightX = centerX + (timeWidth / 2);
+            var suffixX = timeRightX + _suffixGap;
             
             // Align bottom
             var timeHeight = _renderer.getHeight(:large);
             var suffixHeight = _renderer.getHeight(:small);
-            var timeBottomY = centerY + (timeHeight / 2);
-            var suffixTopY = timeBottomY - suffixHeight;
+            
+            // Suffix Bottom = Time Bottom.
+            // Suffix Top = (centerY + timeHeight/2) - suffixHeight.
+            var suffixTopY = (centerY + (timeHeight / 2)) - suffixHeight;
 
             _renderer.drawText(dc, suffixX, suffixTopY, suffix, :small);
         }
