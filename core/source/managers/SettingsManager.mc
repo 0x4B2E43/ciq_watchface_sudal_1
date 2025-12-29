@@ -16,6 +16,8 @@ module Core {
     public var foregroundColor as Number = 0xFFFFFF;
     public var backgroundColor as Number = 0x000000;
     public var dotShape as Number = 1; // 0: Circle, 1: Square
+    public var showBatteryBar as Boolean = true;
+    public var rightBarData as Number = 1; // 0: None, 1: Steps, 2: Floors, 3: Battery
     public var dateFormat as Number = 0; // 0: DD MMM YYYY, 1: MMM DD YYYY, 2: YYYY MMM DD
     public var dataFieldTopLeft as Number = 0; // Default Battery
     public var dataFieldTopCenter as Number = 1; // Default Steps
@@ -80,6 +82,12 @@ module Core {
             
             val = Application.Properties.getValue("DotShape");
             if (dotShape != val) { dotShape = val; changed = true; }
+
+            val = Application.Properties.getValue("ShowBatteryBar");
+            if (val != null && showBatteryBar != val) { showBatteryBar = val; changed = true; }
+
+            val = Application.Properties.getValue("RightBarData");
+            if (val != null && rightBarData != val) { rightBarData = val; changed = true; }
 
             val = Application.Properties.getValue("DateFormat");
             if (dateFormat != val) { dateFormat = val; changed = true; }

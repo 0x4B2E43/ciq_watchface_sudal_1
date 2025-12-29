@@ -19,6 +19,19 @@
         </settingConfig>
     </setting>
 
+    <setting propertyKey="@Properties.ShowBatteryBar" title="@Strings.ShowBatteryBarTitle">
+        <settingConfig type="boolean" />
+    </setting>
+
+    <setting propertyKey="@Properties.RightBarData" title="@Strings.RightBarDataTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BarDataNone</listEntry>
+            <listEntry value="1">@Strings.BarDataSteps</listEntry>
+            <listEntry value="2">@Strings.BarDataFloors</listEntry>
+            <listEntry value="3">@Strings.BarDataBattery</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.DateFormat" title="@Strings.DateFormatTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.DateFormatDDMMYYYY</listEntry>

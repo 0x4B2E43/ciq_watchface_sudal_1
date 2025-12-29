@@ -74,6 +74,20 @@ class ThemeRenderer extends Core.BaseRenderer {
     
     // --- Public Interface for Components ---
 
+    function getDotSize(size as Symbol) as Number {
+        var config = SIZE_LARGE;
+        if (size == :small) { config = SIZE_SMALL; }
+        else if (size == :lines) { config = SIZE_LINES; }
+        return config[0];
+    }
+
+    function getSpacing(size as Symbol) as Number {
+        var config = SIZE_LARGE;
+        if (size == :small) { config = SIZE_SMALL; }
+        else if (size == :lines) { config = SIZE_LINES; }
+        return config[1];
+    }
+
     function getTimeWidth(hours as Number, minutes as Number, size as Symbol) as Number {
         // Calculate width manually based on font metrics to match drawTime logic
         // Large: Digit=45+2, Colon=9+2, Gap=14
@@ -313,6 +327,50 @@ class ThemeRenderer extends Core.BaseRenderer {
     function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {
         applySize(size);
         _dotMatrix.drawDashedLine(dc, x, y, width);
+    }
+
+    function drawBatteryBar(dc as Dc, x as Number, y as Number, width as Number, battery as Float, size as Symbol) as Void {
+        // Use the new 3x2 Icon (Index 13)
+        var iconId = 13;
+        var font = getFont(size);
+        var iconChar = (0xE000 + iconId).toChar().toString();
+        
+        // Get width of one segment
+        var segmentWidth = getIconWidth(iconId, size);
+        // Add some spacing between segments (Increased for better separation)
+        var spacing = 4; 
+        if (size == :small) { spacing = 2; }
+        
+        var unit = segmentWidth + spacing;
+        
+        // Calculate total segments that fit in width
+        var totalSegments = width / unit;
+        
+        // Calculate active segments based on battery percentage
+        var activeSegments = (totalSegments * (battery / 100.0)).toNumber();
+        if (activeSegments == 0 && battery > 0) { activeSegments = 1; } 
+        
+        var currentX = x;
+        
+        // Center the bar
+        var actualWidth = totalSegments * unit;
+        var startX = x + (width - actualWidth) / 2;
+        currentX = startX;
+
+        for (var i = 0; i < totalSegments; i++) {
+            if (i < activeSegments) {
+                // Active: Use Theme Color
+                dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+            } else {
+                // Inactive: Use Dimmed Color
+                dc.setColor(0x444444, Graphics.COLOR_TRANSPARENT);
+            }
+            
+            // Draw the 3x2 Icon
+            dc.drawText(currentX, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
+            
+            currentX += unit;
+        }
     }
 
     function getIconRightPadding(iconId as Number, size as Symbol) as Number {

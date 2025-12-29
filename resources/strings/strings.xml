@@ -52,4 +52,11 @@
     <string id="IconColorTitle">Icon Color</string>
     <string id="ColorDefault">Default</string>
 
+    <string id="ShowBatteryBarTitle">Show Battery Bar</string>
+
+    <string id="RightBarDataTitle">Right Bar Data</string>
+    <string id="BarDataNone">None</string>
+    <string id="BarDataSteps">Steps</string>
+    <string id="BarDataFloors">Floors</string>
+    <string id="BarDataBattery">Battery</string>
 </strings>

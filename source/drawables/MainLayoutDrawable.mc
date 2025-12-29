@@ -44,6 +44,11 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     private var _leftX as Number?;
     private var _rightX as Number?;
     
+    // Dynamic Margins
+    private var _line1Margin as Number = 20;
+    private var _line2Margin as Number = 20;
+    private var _line3Margin as Number = 20;
+    
     // Layout Constants
     private const MARGIN = 20;
     private const LINE_SPACING = 12;
@@ -102,7 +107,13 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         // 2. Calculate Total Height and Offsets
         // Top Part (Above Time Center)
         // Structure: TopRow -> Spacing -> Line1 -> Spacing -> TimeCenter
-        var topDist = (timeHeight / 2) + LINE_SPACING + LINE_SPACING + rowHeight;
+        
+        var line1Height = 0; // Default for dashed line (0 height in layout calc, just spacing)
+        if (_settings.showBatteryBar) {
+            line1Height = rowHeight;
+        }
+        
+        var topDist = (timeHeight / 2) + LINE_SPACING + line1Height + LINE_SPACING + rowHeight;
         
         // Bottom Part (Below Time Center)
         // Structure: TimeCenter -> Spacing -> Line2 -> Spacing -> Date -> Spacing -> Line3 -> Spacing -> BottomRow
@@ -111,10 +122,12 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         var totalHeight = topDist + bottomDist;
         
         // 3. Center Vertically
-        // Calculate ideal top Y to center the entire block
-        var idealTop = (height - totalHeight) / 2;
-        // Set _centerY (Time Center) based on idealTop
-        _centerY = idealTop + topDist;
+        // User requested Time to be vertically centered on the screen
+        _centerY = height / 2;
+        
+        // Previous logic (Center the entire block):
+        // var idealTop = (height - totalHeight) / 2;
+        // _centerY = idealTop + topDist;
         
         System.println("[DEBUG] CenterY: " + _centerY);
 
@@ -122,7 +135,14 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         var timeTopY = _centerY - (timeHeight / 2);
         var timeBottomY = _centerY + (timeHeight / 2);
         
-        _line1Y = timeTopY - LINE_SPACING;
+        if (_settings.showBatteryBar) {
+            // Line 1 is a text row now, so we need to move up by rowHeight
+            _line1Y = timeTopY - LINE_SPACING - rowHeight;
+        } else {
+            // Line 1 is just a line
+            _line1Y = timeTopY - LINE_SPACING;
+        }
+        
         _line2Y = timeBottomY + LINE_SPACING;
         
         _topRowY = _line1Y - rowHeight - LINE_SPACING;
@@ -135,6 +155,11 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         // 5. Calculate Safe X Margins (Round Screen Logic)
         var isRound = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
         var margin = MARGIN + 10; // Base margin
+        
+        // Reset dynamic margins to default
+        _line1Margin = MARGIN;
+        _line2Margin = MARGIN;
+        _line3Margin = MARGIN;
         
         if (isRound) {
             System.println("[DEBUG] Round Screen Detected");
@@ -156,6 +181,11 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             if (safeX > margin) {
                 margin = safeX;
             }
+            
+            // Calculate Dynamic Margins for Lines
+            _line1Margin = calculateSafeX(_line1Y, radius);
+            _line2Margin = calculateSafeX(_line2Y, radius);
+            _line3Margin = calculateSafeX(_line3Y, radius);
         }
         
         // Layout Strategy: Left-Center-Right Alignment
@@ -180,6 +210,37 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         var dx = Math.sqrt(Math.pow(rFloat, 2) - Math.pow(dyFloat, 2));
         
         return (radius - dx + 5).toNumber(); // Add 5px padding
+    }
+
+    hidden function drawDataBar(dc as Dc, x1 as Number, x2 as Number, y as Number, label as String, value as Float, max as Float, alignRight as Boolean) as Void {
+        var barSize = :small;
+        var gap = 6;
+        var labelWidth = _renderer.getTextWidth(label, barSize);
+        
+        var barStartX, barWidth, labelX;
+        
+        if (alignRight) {
+            // Right Side: [Bar] [Gap] [Label]
+            // x1 = start, x2 = end (margin)
+            labelX = x2 - labelWidth;
+            barStartX = x1;
+            var barEndX = labelX - gap;
+            barWidth = barEndX - barStartX;
+        } else {
+            // Left Side: [Label] [Gap] [Bar]
+            // x1 = start (margin), x2 = end
+            labelX = x1;
+            barStartX = labelX + labelWidth + gap;
+            barWidth = x2 - barStartX;
+        }
+        
+        if (barWidth > 0) {
+            var percentage = (value / max) * 100.0;
+            if (percentage > 100) { percentage = 100.0; }
+            
+            _renderer.drawText(dc, labelX, y, label, barSize);
+            _renderer.drawBatteryBar(dc, barStartX, y, barWidth, percentage, barSize);
+        }
     }
 
     function draw(dc as Dc) as Void {
@@ -252,7 +313,10 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         }
 
         if (_renderer != null) {
-            var lineWidth = _width - (2 * MARGIN);
+            // Use cached dynamic margins
+            var line1Width = _width - (2 * _line1Margin);
+            var line2Width = _width - (2 * _line2Margin);
+            var line3Width = _width - (2 * _line3Margin);
 
             // Apply Offsets
             var offsets = burnInManager.getOffsets();
@@ -273,22 +337,86 @@ class MainLayoutDrawable extends WatchUi.Drawable {
                 return;
             }
 
-            // --- 2. Draw Dashed Lines ---
-            _renderer.drawDashedLine(dc, MARGIN, _line1Y, lineWidth, :lines);
-            _renderer.drawDashedLine(dc, MARGIN, _line2Y, lineWidth, :lines);
+            // --- 2. Draw Static Lines ---
+            // Use variables calculated at the top of the block
             
-            // --- 3. Top Row Data ---
+            _renderer.drawDashedLine(dc, _line2Margin, _line2Y, line2Width, :lines);
+            _renderer.drawDashedLine(dc, _line3Margin, _line3Y, line3Width, :lines);
+            
+            if (!_settings.showBatteryBar) {
+                _renderer.drawDashedLine(dc, _line1Margin, _line1Y, line1Width, :lines);
+            } else if (_settings.rightBarData == 0) {
+                    var gap = 6;
+                    var centerX = _width / 2;
+                    var rightSideStart = centerX + gap;
+                    var rightSideEnd = _width - _line1Margin;
+                    var rightLineWidth = rightSideEnd - rightSideStart;
+                    if (rightLineWidth > 0) {
+                    _renderer.drawDashedLine(dc, rightSideStart, _line1Y, rightLineWidth, :lines);
+                    }
+            }
+
+            // --- 3. Draw Dynamic Data Bars (Line 1) ---
+            if (_settings.showBatteryBar) {
+                // Line 1: Battery Bar (Left Side)
+                var battery = System.getSystemStats().battery;
+                var gap = 6;
+                
+                // --- Left Side Layout ---
+                var centerX = _width / 2;
+                var leftSideEnd = centerX - gap;
+                
+                // Draw Left Side (Battery)
+                drawDataBar(dc, _line1Margin, leftSideEnd, _line1Y, "BT", battery, 100.0, false);
+                
+                // --- Right Side Layout ---
+                var rightData = _settings.rightBarData; // 0: None, 1: Steps, 2: Floors, 3: Battery
+                
+                if (rightData != 0) {
+                    var rightSideStart = centerX + gap;
+                    var rightSideEnd = _width - _line1Margin;
+                    
+                    // Draw Data Bar
+                    var rLabel = "";
+                    var rValue = 0.0;
+                    var rMax = 100.0;
+                    
+                    if (rightData == 1) { // Steps
+                        rLabel = "ST";
+                        var info = Toybox.ActivityMonitor.getInfo();
+                        if (info != null && info.steps != null) {
+                            rValue = info.steps.toFloat();
+                            rMax = (info.stepGoal != null) ? info.stepGoal.toFloat() : 10000.0;
+                            if (rMax < 1) { rMax = 1.0; }
+                        }
+                    } else if (rightData == 2) { // Floors
+                        rLabel = "FL";
+                        var info = Toybox.ActivityMonitor.getInfo();
+                        if (info != null && info.floorsClimbed != null) {
+                            rValue = info.floorsClimbed.toFloat();
+                            rMax = (info.floorsClimbedGoal != null) ? info.floorsClimbedGoal.toFloat() : 10.0;
+                            if (rMax < 1) { rMax = 1.0; }
+                        }
+                    } else if (rightData == 3) { // Battery
+                        rLabel = "BT";
+                        var stats = System.getSystemStats();
+                        rValue = stats.battery;
+                        rMax = 100.0;
+                    }
+                    
+                    drawDataBar(dc, rightSideStart, rightSideEnd, _line1Y, rLabel, rValue, rMax, true);
+                }
+            }
+            
+            // --- 4. Top Row Data ---
             if (_topLeftElement != null) { _topLeftElement.draw(dc, _leftX, _topRowY); }
             if (_topCenterElement != null) { _topCenterElement.draw(dc, _centerX, _topRowY); }
             if (_topRightElement != null) { _topRightElement.draw(dc, _rightX, _topRowY); }
             
-            // --- 4. Date (Below Line 2) ---
+            // --- 5. Date (Below Line 2) ---
             if (_dateElement != null) {
                 _dateElement.draw(dc, _centerX, _dateCenterY);
             }
-            
-            // --- 5. Line 3 (Below Date) ---
-            _renderer.drawDashedLine(dc, MARGIN, _line3Y, lineWidth, :lines);
             
             // --- 6. Bottom Row Data ---
             if (_bottomLeftElement != null) { _bottomLeftElement.draw(dc, _leftX, _bottomRowY); }

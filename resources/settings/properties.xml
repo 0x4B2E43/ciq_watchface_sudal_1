@@ -30,4 +30,6 @@
     <property id="DataFieldBottomCenterNight" type="number">-1</property>
     <property id="DataFieldBottomRightNight" type="number">-1</property>
 
+    <property id="ShowBatteryBar" type="boolean">true</property>
+    <property id="RightBarData" type="number">1</property>
 </properties>
