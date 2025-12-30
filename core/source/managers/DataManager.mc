@@ -195,8 +195,7 @@ module Core {
     // Helper to get ActivityMonitor.Info (Steps, Calories, Distance, Floors)
     private function updateActivityMonitor() as Void {
         var info = ActivityMonitor.getInfo();
-        if (info == null) { return; }
-
+        
         // --- DEBUG START ---
         if (DEBUG) {
             System.println("--- ActivityMonitor.Info ---");

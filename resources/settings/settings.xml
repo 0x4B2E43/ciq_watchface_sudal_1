@@ -23,6 +23,10 @@
         <settingConfig type="boolean" />
     </setting>
 
+    <setting propertyKey="@Properties.ShowSeconds" title="Show Seconds">
+        <settingConfig type="boolean" />
+    </setting>
+
     <setting propertyKey="@Properties.RightBarData" title="@Strings.RightBarDataTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.BarDataNone</listEntry>
@@ -46,6 +50,10 @@
 
     <setting propertyKey="@Properties.NightEndHour" title="@Strings.NightEndHourTitle">
         <settingConfig type="numeric" min="0" max="23" />
+    </setting>
+
+    <setting propertyKey="@Properties.DebugGoalReached" title="Debug: Force Goal Reached">
+        <settingConfig type="boolean" />
     </setting>
 
     <setting propertyKey="@Properties.DataFieldTopLeft" title="@Strings.DataFieldTopLeftTitle">

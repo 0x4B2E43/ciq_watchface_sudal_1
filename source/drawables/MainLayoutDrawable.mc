@@ -119,8 +119,6 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         // Structure: TimeCenter -> Spacing -> Line2 -> Spacing -> Date -> Spacing -> Line3 -> Spacing -> BottomRow
         var bottomDist = (timeHeight / 2) + LINE_SPACING + LINE_SPACING + dateHeight + LINE_SPACING + LINE_SPACING + rowHeight;
         
-        var totalHeight = topDist + bottomDist;
-        
         // 3. Center Vertically
         // User requested Time to be vertically centered on the screen
         _centerY = height / 2;
@@ -212,10 +210,18 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         return (radius - dx + 5).toNumber(); // Add 5px padding
     }
 
-    hidden function drawDataBar(dc as Dc, x1 as Number, x2 as Number, y as Number, label as String, value as Float, max as Float, alignRight as Boolean) as Void {
+    hidden function drawDataBar(dc as Dc, x1 as Number, x2 as Number, y as Number, label as Object, value as Float, max as Float, alignRight as Boolean, color as Number) as Void {
         var barSize = :small;
         var gap = 6;
-        var labelWidth = _renderer.getTextWidth(label, barSize);
+        var labelWidth = 0;
+        
+        if (label instanceof String) {
+            labelWidth = _renderer.getTextWidth(label, barSize);
+        } else if (label instanceof Number) {
+            labelWidth = _renderer.getIconWidth(label, barSize);
+        } else if (label instanceof Symbol && label == :dot) {
+            labelWidth = _renderer.getStatusDotWidth(barSize);
+        }
         
         var barStartX, barWidth, labelX;
         
@@ -238,9 +244,105 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             var percentage = (value / max) * 100.0;
             if (percentage > 100) { percentage = 100.0; }
             
-            _renderer.drawText(dc, labelX, y, label, barSize);
-            _renderer.drawBatteryBar(dc, barStartX, y, barWidth, percentage, barSize);
+            // Set color for label if provided
+            if (color != -1) {
+                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+                // We need to ensure the renderer uses this color.
+                // Since ThemeRenderer.drawText/drawIcon usually sets the color to theme color,
+                // we might need to temporarily override it or use a specific method.
+                // For now, let's assume we can use drawIconWithColor for icons.
+                // For text, we might need to add drawTextWithColor or rely on the fact that we set it here?
+                // ThemeRenderer.drawText calls dc.setColor(_dotMatrix._color, ...).
+                // So setting it here is useless for text unless we change ThemeRenderer.
+                
+                // Hack: If it's text and we have color, we can't easily do it without modifying ThemeRenderer further.
+                // But wait, I modified drawBatteryBar to take color.
+                // I should modify drawText too or just use drawIcon if possible.
+                // But label is String ".".
+                
+                // Let's modify ThemeRenderer to support colored text or just set the color globally.
+                _renderer.setColor(color);
+            }
+
+            if (label instanceof String) {
+                _renderer.drawText(dc, labelX, y, label, barSize);
+            } else if (label instanceof Number) {
+                _renderer.drawIcon(dc, labelX, y, label, barSize);
+            } else if (label instanceof Symbol && label == :dot) {
+                // Use the active color for the dot
+                var dotColor = (color != -1) ? color : _settings.foregroundColor;
+                _renderer.drawStatusDot(dc, labelX, y, barSize, dotColor);
+            }
+            
+            // Restore color if we changed it
+            if (color != -1) {
+                _renderer.setColor(_settings.foregroundColor);
+            }
+            
+            // Pass -1 to force theme color for the bar segments
+            _renderer.drawBatteryBar(dc, barStartX, y, barWidth, percentage, barSize, -1, alignRight);
         }
+    }
+
+    hidden function drawMessageBar(dc as Dc, x1 as Number, x2 as Number, y as Number, label as Object, message as String, alignRight as Boolean, color as Number) as Void {
+        var barSize = :small;
+        var gap = 6;
+        var labelWidth = 0;
+        
+        if (label instanceof String) {
+            labelWidth = _renderer.getTextWidth(label, barSize);
+        } else if (label instanceof Number) {
+            labelWidth = _renderer.getIconWidth(label, barSize);
+        }
+        
+        var messageStartX, labelX;
+        var messageWidth = _renderer.getTextWidth(message, barSize);
+        
+        var messageAreaStart = 0;
+        var messageAreaEnd = 0;
+
+        if (alignRight) {
+            // Right Side: [Message Area] [Gap] [Label]
+            labelX = x2 - labelWidth;
+            messageAreaEnd = labelX - gap;
+            messageAreaStart = x1;
+            
+            // Center message in available area
+            // Available Width = messageAreaEnd - messageAreaStart
+            // StartX = Start + (Available - TextWidth) / 2
+            messageStartX = messageAreaStart + ((messageAreaEnd - messageAreaStart - messageWidth) / 2);
+        } else {
+            // Left Side: [Label] [Gap] [Message Area]
+            labelX = x1;
+            messageAreaStart = labelX + labelWidth + gap;
+            messageAreaEnd = x2;
+            
+            // Center message in available area
+            messageStartX = messageAreaStart + ((messageAreaEnd - messageAreaStart - messageWidth) / 2);
+        }
+        
+        // Draw Background Bar (Gray Segments)
+        // We use 0% battery to force all segments to be inactive (Gray)
+        var barWidth = messageAreaEnd - messageAreaStart;
+        if (barWidth > 0) {
+            // Pass alignRight=false because we already calculated the exact start position (messageAreaStart)
+            _renderer.drawBatteryBar(dc, messageAreaStart, y, barWidth, 0.0, barSize, -1, false);
+        }
+        
+        // Draw Label
+        if (color != -1) { _renderer.setColor(color); }
+        
+        if (label instanceof String) {
+            _renderer.drawText(dc, labelX, y, label, barSize);
+        } else if (label instanceof Number) {
+            _renderer.drawIcon(dc, labelX, y, label, barSize);
+        }
+        
+        if (color != -1) { _renderer.setColor(_settings.foregroundColor); }
+        
+        // Draw Message
+        // Use Theme Color for message
+        _renderer.drawText(dc, messageStartX, y, message, barSize);
     }
 
     function draw(dc as Dc) as Void {
@@ -367,7 +469,16 @@ class MainLayoutDrawable extends WatchUi.Drawable {
                 var leftSideEnd = centerX - gap;
                 
                 // Draw Left Side (Battery)
-                drawDataBar(dc, _line1Margin, leftSideEnd, _line1Y, "BT", battery, 100.0, false);
+                // Determine Color
+                var batColor = Graphics.COLOR_GREEN;
+                if (battery < 30) {
+                    batColor = Graphics.COLOR_RED;
+                } else if (battery <= 60) {
+                    batColor = Graphics.COLOR_YELLOW;
+                }
+                
+                // Use Lightning Icon (Index 14)
+                drawDataBar(dc, _line1Margin, leftSideEnd, _line1Y, 14, battery, 100.0, false, batColor);
                 
                 // --- Right Side Layout ---
                 var rightData = _settings.rightBarData; // 0: None, 1: Steps, 2: Floors, 3: Battery
@@ -380,14 +491,23 @@ class MainLayoutDrawable extends WatchUi.Drawable {
                     var rLabel = "";
                     var rValue = 0.0;
                     var rMax = 100.0;
+                    var rColor = -1; // Default
                     
                     if (rightData == 1) { // Steps
-                        rLabel = "ST";
+                        rLabel = 1; // Icon ID 1 (Steps)
                         var info = Toybox.ActivityMonitor.getInfo();
                         if (info != null && info.steps != null) {
                             rValue = info.steps.toFloat();
                             rMax = (info.stepGoal != null) ? info.stepGoal.toFloat() : 10000.0;
                             if (rMax < 1) { rMax = 1.0; }
+                            
+                            // Check Goal
+                            if (rValue >= rMax || _settings.debugGoalReached) {
+                                // Draw Goal Text
+                                drawMessageBar(dc, rightSideStart, rightSideEnd, _line1Y, rLabel, "GOAL!", true, -1);
+                                // Skip standard bar drawing
+                                rightData = 0; // Hack to skip the next block
+                            }
                         }
                     } else if (rightData == 2) { // Floors
                         rLabel = "FL";
@@ -402,9 +522,15 @@ class MainLayoutDrawable extends WatchUi.Drawable {
                         var stats = System.getSystemStats();
                         rValue = stats.battery;
                         rMax = 100.0;
+                        // Apply same color logic for right side battery?
+                        if (rValue < 30) { rColor = Graphics.COLOR_RED; }
+                        else if (rValue <= 60) { rColor = Graphics.COLOR_YELLOW; }
+                        else { rColor = Graphics.COLOR_GREEN; }
                     }
                     
-                    drawDataBar(dc, rightSideStart, rightSideEnd, _line1Y, rLabel, rValue, rMax, true);
+                    if (rightData != 0) {
+                        drawDataBar(dc, rightSideStart, rightSideEnd, _line1Y, rLabel, rValue, rMax, true, rColor);
+                    }
                 }
             }
             

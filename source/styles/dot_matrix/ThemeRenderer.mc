@@ -134,38 +134,34 @@ class ThemeRenderer extends Core.BaseRenderer {
         return visualWH + gap + visualWC + gap + visualWM;
     }
 
-    function getTimeRightEdgeOffset(hours as Number, minutes as Number, size as Symbol) as Number {
-        // Calculate metrics similar to getTimeWidth but using getTextWidth for accuracy if possible
-        // Since we don't have dc here, we rely on DotMatrix logic or hardcoded values.
-        // Let's use the same logic as getTimeWidth for consistency.
-        
+    function getTimeRightEdgeOffset(hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, size as Symbol) as Number {
+        var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
+        var sStr = seconds.format("%02d");
         
-        var colonWidth = 9;
+        var wH = getTextWidth(hStr, size);
+        var wM = getTextWidth(mStr, size);
+        var wS = getTextWidth(sStr, size);
+        var wC = getTextWidth(":", size);
+        
         var spacing = 2;
-        var gap = 14;
-        
+        var gap = 7;
         if (size == :small) {
-            colonWidth = 3;
             spacing = 1;
-            gap = 4;
+            gap = 2;
         }
         
-        // Note: This assumes fixed width digits. If "1" is narrower, this will be slightly off.
-        // But since we are switching to Colon Centering, the Right Edge is determined by the Minutes side.
-        // Right Edge = Center + (ColonWidth/2) + Gap + MinutesWidth
+        var visualWH = wH - spacing;
+        var visualWM = wM - spacing;
+        var visualWS = wS - spacing;
+        var visualWC = wC - spacing;
         
-        // If we want to be precise about "1", we should use getTextWidth.
-        // But getTextWidth requires applySize side effect? Yes.
+        var totalWidth = visualWH + gap + visualWC + gap + visualWM;
+        if (showSeconds) {
+            totalWidth += gap + visualWC + gap + visualWS;
+        }
         
-        var wM = getTextWidth(mStr, size); // This uses DotMatrix logic which handles "1" correctly
-        
-        var visualWM = wM - spacing; // getTextWidth likely includes spacing? 
-        // DotMatrix.getTextWidth sums (width + spacing). So yes.
-        
-        var visualWC = colonWidth; // Colon width without spacing
-        
-        return (visualWC / 2) + gap + visualWM;
+        return totalWidth / 2;
     }
 
     function getTextWidth(text as String, size as Symbol) as Number {
@@ -215,53 +211,107 @@ class ThemeRenderer extends Core.BaseRenderer {
         return 7 * (config[0] + config[1]);
     }
 
-    function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, size as Symbol) as Void {
+    function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, suffix as String?, size as Symbol) as Void {
         var font = getFont(size);
-        var gap = 14; // Default gap for Large (dotSize * 2 = 7 * 2)
+        var gap = 7; // Default gap for Large (dotSize * 1 = 7 * 1)
         var spacing = 2;
         
         if (size == :small) {
-            gap = 4; // Default gap for Small (dotSize * 2 = 2 * 2)
+            gap = 2; // Default gap for Small (dotSize * 1 = 2 * 1)
             spacing = 1;
         }
         
         // Format time string
         var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
+        var sStr = seconds.format("%02d");
         var colon = ":";
         
         var wH = dc.getTextWidthInPixels(hStr, font);
+        var wM = dc.getTextWidthInPixels(mStr, font);
         var wC = dc.getTextWidthInPixels(colon, font);
         
         // Fix: Subtract spacing from widths because getTextWidthInPixels includes trailing spacing (xadvance)
-        // We want the visual width for centering.
         var visualWH = wH - spacing;
+        var visualWM = wM - spacing;
         var visualWC = wC - spacing;
         
-        // Strategy: Center the Colon
-        // This ensures the layout is stable regardless of digit widths (e.g. "1" vs "0")
+        // Calculate Total Width
+        // HH : MM
+        var totalWidth = visualWH + gap + visualWC + gap + visualWM;
         
-        // Colon starts at: Center - (ColonWidth / 2)
-        // Note: visualWC is 9. 9/2 = 4. So x-4.
-        var colonX = x - (visualWC / 2);
+        var stackMode = (showSeconds && suffix != null);
+        var fontSmall = getFont(:small);
+        var wS = 0;
+        var visualWS = 0;
+        var wSuffix = 0;
+        var visualWSuffix = 0;
+
+        if (stackMode) {
+            // Stacked Mode: Seconds (Top) + Suffix (Bottom)
+            wS = dc.getTextWidthInPixels(sStr, fontSmall);
+            wSuffix = dc.getTextWidthInPixels(suffix, fontSmall);
+            
+            // Small font spacing is 1
+            visualWS = wS - 1;
+            visualWSuffix = wSuffix - 1;
+            
+            var stackWidth = (visualWS > visualWSuffix) ? visualWS : visualWSuffix;
+            totalWidth += gap + stackWidth;
+        } else if (showSeconds) {
+            // Inline Seconds (Large)
+            wS = dc.getTextWidthInPixels(sStr, font);
+            visualWS = wS - spacing;
+            totalWidth += gap + visualWC + gap + visualWS;
+        } else if (suffix != null) {
+            // Inline Suffix (Small)
+            wSuffix = dc.getTextWidthInPixels(suffix, fontSmall);
+            visualWSuffix = wSuffix - 1;
+            totalWidth += gap + visualWSuffix;
+        }
         
-        // Hours ends at: ColonX - Gap
-        // Hours starts at: ColonX - Gap - HoursWidth
-        var hoursX = colonX - gap - visualWH;
-        
-        // Minutes starts at: ColonX + ColonWidth + Gap
-        var minutesX = colonX + visualWC + gap;
+        // Start X (Centered)
+        var startX = x - (totalWidth / 2);
+        var currentX = startX;
         
         dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
         
         // Draw Hours
-        dc.drawText(hoursX, y, font, hStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(currentX, y, font, hStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        currentX += visualWH + gap;
         
-        // Draw Colon
-        dc.drawText(colonX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        // Draw Colon 1
+        dc.drawText(currentX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        currentX += visualWC + gap;
         
         // Draw Minutes
-        dc.drawText(minutesX, y, font, mStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(currentX, y, font, mStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        currentX += visualWM + gap;
+        
+        if (stackMode) {
+            // Draw Stacked
+            var yTop = y - 15;
+            var yBottom = y + 15;
+            
+            // Center align the stack elements relative to the stack column?
+            // Or Left align?
+            // Let's Left align to currentX.
+            
+            dc.drawText(currentX, yTop, fontSmall, sStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(currentX, yBottom, fontSmall, suffix, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            
+        } else if (showSeconds) {
+            // Draw Colon 2
+            dc.drawText(currentX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            currentX += visualWC + gap;
+            
+            // Draw Seconds
+            dc.drawText(currentX, y, font, sStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        } else if (suffix != null) {
+            // Draw Suffix (Bottom Aligned)
+            var ySuffix = y + 21; 
+            dc.drawText(currentX, ySuffix, fontSmall, suffix, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     function drawText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
@@ -301,6 +351,30 @@ class ThemeRenderer extends Core.BaseRenderer {
         dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
+    function drawStatusDot(dc as Dc, x as Number, y as Number, size as Symbol, color as Number) as Void {
+        // Draw a solid circle (not dot matrix style)
+        // Center it vertically based on the font height
+        
+        var height = getTextHeight(size);
+        var centerY = y + (height / 2);
+        
+        // Determine radius
+        var radius = 5;
+        if (size == :large) { radius = 5; }
+        
+        // Center X is x + radius (assuming x is left edge)
+        var centerX = x + radius;
+        
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(centerX, centerY, radius);
+    }
+
+    function getStatusDotWidth(size as Symbol) as Number {
+        var radius = 3;
+        if (size == :large) { radius = 5; }
+        return radius * 2;
+    }
+
     function drawIcon(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol) as Void {
         // Use Font for Icons
         var font = getFont(size);
@@ -329,7 +403,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         _dotMatrix.drawDashedLine(dc, x, y, width);
     }
 
-    function drawBatteryBar(dc as Dc, x as Number, y as Number, width as Number, battery as Float, size as Symbol) as Void {
+    function drawBatteryBar(dc as Dc, x as Number, y as Number, width as Number, battery as Float, size as Symbol, color as Number, alignRight as Boolean) as Void {
         // Use the new 3x2 Icon (Index 13)
         var iconId = 13;
         var font = getFont(size);
@@ -346,21 +420,36 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Calculate total segments that fit in width
         var totalSegments = width / unit;
         
+        // Limit to Max 20 segments
+        if (totalSegments > 20) {
+            totalSegments = 20;
+        }
+        
         // Calculate active segments based on battery percentage
         var activeSegments = (totalSegments * (battery / 100.0)).toNumber();
         if (activeSegments == 0 && battery > 0) { activeSegments = 1; } 
         
         var currentX = x;
         
-        // Center the bar
+        // Align the bar
         var actualWidth = totalSegments * unit;
-        var startX = x + (width - actualWidth) / 2;
+        var startX = x;
+        
+        if (alignRight) {
+            // Align Right: Start pushed to the right
+            startX = x + (width - actualWidth);
+        } else {
+            // Align Left: Start at x
+            startX = x;
+        }
+        
         currentX = startX;
 
         for (var i = 0; i < totalSegments; i++) {
             if (i < activeSegments) {
-                // Active: Use Theme Color
-                dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+                // Active: Use Specified Color (or Theme Color if -1)
+                var activeColor = (color != -1) ? color : _dotMatrix._color;
+                dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
             } else {
                 // Inactive: Use Dimmed Color
                 dc.setColor(0x444444, Graphics.COLOR_TRANSPARENT);

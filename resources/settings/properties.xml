@@ -4,7 +4,7 @@
     <property id="ForegroundColor" type="number">0xFFFFFF</property>
     <property id="DotShape" type="number">1</property>
     <property id="DateFormat" type="number">0</property>
-    <property id="DataFieldTopLeft" type="number">0</property>
+    <property id="DataFieldTopLeft" type="number">3</property>
     <property id="DataFieldTopCenter" type="number">1</property>
     <property id="DataFieldTopRight" type="number">2</property>
     <property id="DataFieldBottomLeft" type="number">11</property>
@@ -31,5 +31,7 @@
     <property id="DataFieldBottomRightNight" type="number">-1</property>
 
     <property id="ShowBatteryBar" type="boolean">true</property>
+    <property id="ShowSeconds" type="boolean">true</property>
     <property id="RightBarData" type="number">1</property>
+    <property id="DebugGoalReached" type="boolean">false</property>
 </properties>

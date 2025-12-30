@@ -21,7 +21,16 @@ module Core {
         var clockTime = System.getClockTime();
         var hours = clockTime.hour;
         var minutes = clockTime.min;
+        var seconds = clockTime.sec;
         var suffix = null;
+        
+        var settings = SettingsManager.getInstance();
+        var showSeconds = settings.showSeconds;
+        
+        // Hide seconds in Low Power Mode to prevent static seconds
+        if (BurnInManager.getInstance().isLowPower()) {
+            showSeconds = false;
+        }
 
         if (!is24Hour) {
             suffix = (hours >= 12) ? "PM" : "AM";
@@ -33,36 +42,8 @@ module Core {
             }
         }
 
-        // Calculate total width to center everything
-        // var timeWidth = _renderer.getTimeWidth(hours, minutes, :large);
-        
-        // Strategy: Center the TIME portion strictly to the screen center.
-        // The Suffix (AM/PM) will hang off to the right.
-        
         // Draw Time
-        // drawTime expects x to be the CENTER of the time string.
-        // So we just pass centerX directly.
-        _renderer.drawTime(dc, centerX, centerY, hours, minutes, :large);
-
-        // Draw Suffix
-        if (suffix != null) {
-            // Calculate where the time ends
-            // Time Center is centerX.
-            // We use getTimeRightEdgeOffset to find the rightmost pixel of the time string
-            var offset = _renderer.getTimeRightEdgeOffset(hours, minutes, :large);
-            var timeRightX = centerX + offset;
-            var suffixX = timeRightX + _suffixGap;
-            
-            // Align bottom
-            var timeHeight = _renderer.getHeight(:large);
-            var suffixHeight = _renderer.getHeight(:small);
-            
-            // Suffix Bottom = Time Bottom.
-            // Suffix Top = (centerY + timeHeight/2) - suffixHeight.
-            var suffixTopY = (centerY + (timeHeight / 2)) - suffixHeight;
-
-            _renderer.drawText(dc, suffixX, suffixTopY, suffix, :small);
-        }
+        _renderer.drawTime(dc, centerX, centerY, hours, minutes, seconds, showSeconds, suffix, :large);
     }
 }
 }

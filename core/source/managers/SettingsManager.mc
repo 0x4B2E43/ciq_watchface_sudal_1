@@ -17,6 +17,7 @@ module Core {
     public var backgroundColor as Number = 0x000000;
     public var dotShape as Number = 1; // 0: Circle, 1: Square
     public var showBatteryBar as Boolean = true;
+    public var showSeconds as Boolean = true;
     public var rightBarData as Number = 1; // 0: None, 1: Steps, 2: Floors, 3: Battery
     public var dateFormat as Number = 0; // 0: DD MMM YYYY, 1: MMM DD YYYY, 2: YYYY MMM DD
     public var dataFieldTopLeft as Number = 0; // Default Battery
@@ -48,6 +49,9 @@ module Core {
     
     // Premium Status (Simulated)
     public var isPremium as Boolean = true;
+    
+    // Debug
+    public var debugGoalReached as Boolean = false;
     
     // Version counter to track changes
     public var version as Number = 0;
@@ -86,8 +90,14 @@ module Core {
             val = Application.Properties.getValue("ShowBatteryBar");
             if (val != null && showBatteryBar != val) { showBatteryBar = val; changed = true; }
 
+            val = Application.Properties.getValue("ShowSeconds");
+            if (val != null && showSeconds != val) { showSeconds = val; changed = true; }
+
             val = Application.Properties.getValue("RightBarData");
             if (val != null && rightBarData != val) { rightBarData = val; changed = true; }
+
+            val = Application.Properties.getValue("DebugGoalReached");
+            if (val != null && debugGoalReached != val) { debugGoalReached = val; changed = true; }
 
             val = Application.Properties.getValue("DateFormat");
             if (dateFormat != val) { dateFormat = val; changed = true; }

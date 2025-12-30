@@ -14,7 +14,7 @@ module Core {
         }
 
         // Returns the offset from the center to the right edge of the time string
-        function getTimeRightEdgeOffset(hours as Number, minutes as Number, size as Symbol) as Number {
+        function getTimeRightEdgeOffset(hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, size as Symbol) as Number {
             return getTimeWidth(hours, minutes, size) / 2;
         }
 
@@ -38,7 +38,7 @@ module Core {
             return 0;
         }
 
-        function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, size as Symbol) as Void {
+        function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, suffix as String?, size as Symbol) as Void {
         }
 
         function drawText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {

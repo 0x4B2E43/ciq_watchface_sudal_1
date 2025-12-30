@@ -10,9 +10,6 @@ module Core {
         private var _offsetX as Number = 0;
         private var _offsetY as Number = 0;
         
-        // Configuration
-        private const MAX_OFFSET = 5; // +/- 5 pixels
-
         function initialize() {
         }
 
@@ -25,9 +22,7 @@ module Core {
 
         function setLowPowerMode(isLowPower as Boolean) as Void {
             _isLowPower = isLowPower;
-            if (!_isLowPower) {
-                resetOffsets();
-            }
+            resetOffsets();
         }
 
         function isLowPower() as Boolean {
@@ -36,15 +31,9 @@ module Core {
 
         // Should be called before drawing in Low Power Mode
         function updateOffsets() as Void {
-            if (_isLowPower) {
-                // Generate random offset between -MAX_OFFSET and +MAX_OFFSET
-                // Math.rand() % 11 -> 0..10. -5 -> -5..5.
-                var range = (MAX_OFFSET * 2) + 1;
-                _offsetX = (Math.rand() % range) - MAX_OFFSET;
-                _offsetY = (Math.rand() % range) - MAX_OFFSET;
-            } else {
-                resetOffsets();
-            }
+            // Garmin OS handles burn-in protection (pixel shifting) automatically on supported devices.
+            // We disable manual shifting to avoid double-shifting or visual artifacts.
+            resetOffsets();
         }
 
         function getOffsets() as [Number, Number] {
