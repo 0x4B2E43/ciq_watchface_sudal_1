@@ -90,20 +90,20 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     function getTimeWidth(hours as Number, minutes as Number, size as Symbol) as Number {
         // Calculate width manually based on font metrics to match drawTime logic
-        // Large: Digit=45+2, Colon=9+2, Gap=14
-        // Small: Digit=15+1, Colon=3+1, Gap=4
+        // Large: Digit=36+7, Colon=9+7, Gap=14
+        // Small: Digit=12+1, Colon=3+1, Gap=4
         
         var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
         
-        var digitWidth = 45;
-        var colonWidth = 9;
-        var spacing = 2;
+        var digitWidth = 36; // 4 cols * 9 unit
+        var colonWidth = 9;  // 1 col * 9 unit
+        var spacing = 7;     // char_spacing from json2fnt
         var gap = 14;
         
         if (size == :small) {
-            digitWidth = 15;
-            colonWidth = 3;
+            digitWidth = 12; // 4 cols * 3 unit
+            colonWidth = 3;  // 1 col * 3 unit
             spacing = 1;
             gap = 4;
         }
@@ -144,7 +144,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         var wS = getTextWidth(sStr, size);
         var wC = getTextWidth(":", size);
         
-        var spacing = 2;
+        var spacing = 7;
         var gap = 7;
         if (size == :small) {
             spacing = 1;
@@ -213,12 +213,12 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, suffix as String?, size as Symbol) as Void {
         var font = getFont(size);
-        var gap = 7; // Default gap for Large (dotSize * 1 = 7 * 1)
-        var spacing = 2;
+        var gap = 14; // Default gap for Large (dotSize * 2 = 7 * 2)
+        var spacing = 7; // char_spacing for Large
         
         if (size == :small) {
-            gap = 2; // Default gap for Small (dotSize * 1 = 2 * 1)
-            spacing = 1;
+            gap = 4; // Default gap for Small (dotSize * 2 = 2 * 2)
+            spacing = 1; // char_spacing for Small
         }
         
         // Format time string
@@ -236,9 +236,8 @@ class ThemeRenderer extends Core.BaseRenderer {
         var visualWM = wM - spacing;
         var visualWC = wC - spacing;
         
-        // Calculate Total Width
-        // HH : MM
-        var totalWidth = visualWH + gap + visualWC + gap + visualWM;
+        // Calculate Main Time Width (HH : MM) for centering
+        var mainTimeWidth = visualWH + gap + visualWC + gap + visualWM;
         
         var stackMode = (showSeconds && suffix != null);
         var fontSmall = getFont(:small);
@@ -256,22 +255,18 @@ class ThemeRenderer extends Core.BaseRenderer {
             visualWS = wS - 1;
             visualWSuffix = wSuffix - 1;
             
-            var stackWidth = (visualWS > visualWSuffix) ? visualWS : visualWSuffix;
-            totalWidth += gap + stackWidth;
         } else if (showSeconds) {
             // Inline Seconds (Large)
             wS = dc.getTextWidthInPixels(sStr, font);
             visualWS = wS - spacing;
-            totalWidth += gap + visualWC + gap + visualWS;
         } else if (suffix != null) {
             // Inline Suffix (Small)
             wSuffix = dc.getTextWidthInPixels(suffix, fontSmall);
             visualWSuffix = wSuffix - 1;
-            totalWidth += gap + visualWSuffix;
         }
         
-        // Start X (Centered)
-        var startX = x - (totalWidth / 2);
+        // Start X (Centered based on HH:MM only)
+        var startX = x - (mainTimeWidth / 2);
         var currentX = startX;
         
         dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
