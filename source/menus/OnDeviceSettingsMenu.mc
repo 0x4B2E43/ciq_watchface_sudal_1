@@ -182,13 +182,9 @@ class DataFieldsMenuDelegate extends WatchUi.Menu2InputDelegate {
 }
 
 class DataFieldTypeMenu extends WatchUi.Menu2 {
-    private var _key as String;
-    private var _parentItem as MenuItem;
 
     function initialize(key as String, parentItem as MenuItem) {
         Menu2.initialize({:title=>"Select Type"});
-        _key = key;
-        _parentItem = parentItem;
         
         // Add Data Types
         addItem(new WatchUi.MenuItem("None", null, 4, null));

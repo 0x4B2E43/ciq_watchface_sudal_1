@@ -11,10 +11,13 @@ class ThemeRenderer extends Core.BaseRenderer {
     // Size Definitions
     // We map generic sizes (Large, Medium, Small) to specific DotMatrix configurations.
     // [DotSize, Spacing]
+    private const SIZE_XL = [4, 2];     // Time (New 13x13)
     private const SIZE_LARGE = [7, 2];  // Time
     private const SIZE_SMALL = [2, 1];  // Status/Suffix/Data/Date
     private const SIZE_LINES = [2, 1];  // Lines
 
+    private var _fontXLCircle;
+    private var _fontXLSquare;
     private var _fontLargeCircle;
     private var _fontLargeSquare;
     private var _fontSmallCircle;
@@ -28,6 +31,8 @@ class ThemeRenderer extends Core.BaseRenderer {
         _dotMatrix = new DotMatrix(8, 2, Graphics.COLOR_WHITE);
         
         // Load Custom Fonts
+        _fontXLCircle = WatchUi.loadResource(Rez.Fonts.FontXLCircle);
+        _fontXLSquare = WatchUi.loadResource(Rez.Fonts.FontXLSquare);
         _fontLargeCircle = WatchUi.loadResource(Rez.Fonts.FontLargeCircle);
         _fontLargeSquare = WatchUi.loadResource(Rez.Fonts.FontLargeSquare);
         _fontSmallCircle = WatchUi.loadResource(Rez.Fonts.FontSmallCircle);
@@ -45,6 +50,9 @@ class ThemeRenderer extends Core.BaseRenderer {
     
     // Helper to get correct font based on size and shape
     private function getFont(size as Symbol) {
+        if (size == :xl) {
+            return (_shape == 1) ? _fontXLSquare : _fontXLCircle;
+        }
         if (size == :small) {
             return (_shape == 1) ? _fontSmallSquare : _fontSmallCircle;
         }
@@ -57,6 +65,9 @@ class ThemeRenderer extends Core.BaseRenderer {
         var config = SIZE_LARGE;
         
         switch (size) {
+            case :xl:
+                config = SIZE_XL;
+                break;
             case :large:
                 config = SIZE_LARGE;
                 break;
@@ -76,57 +87,38 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     function getDotSize(size as Symbol) as Number {
         var config = SIZE_LARGE;
-        if (size == :small) { config = SIZE_SMALL; }
+        if (size == :xl) { config = SIZE_XL; }
+        else if (size == :small) { config = SIZE_SMALL; }
         else if (size == :lines) { config = SIZE_LINES; }
         return config[0];
     }
 
     function getSpacing(size as Symbol) as Number {
         var config = SIZE_LARGE;
-        if (size == :small) { config = SIZE_SMALL; }
+        if (size == :xl) { config = SIZE_XL; }
+        else if (size == :small) { config = SIZE_SMALL; }
         else if (size == :lines) { config = SIZE_LINES; }
         return config[1];
     }
 
     function getTimeWidth(hours as Number, minutes as Number, size as Symbol) as Number {
-        // Calculate width manually based on font metrics to match drawTime logic
-        // Large: Digit=36+7, Colon=9+7, Gap=14
-        // Small: Digit=12+1, Colon=3+1, Gap=4
-        
         var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
         
-        var digitWidth = 36; // 4 cols * 9 unit
-        var colonWidth = 9;  // 1 col * 9 unit
-        var spacing = 7;     // char_spacing from json2fnt
-        var gap = 14;
+        var wH = getTextWidth(hStr, size);
+        var wM = getTextWidth(mStr, size);
+        var wC = getTextWidth(":", size);
         
+        var spacing = 7;
+        var gap = 7;
         if (size == :small) {
-            digitWidth = 12; // 4 cols * 3 unit
-            colonWidth = 3;  // 1 col * 3 unit
             spacing = 1;
-            gap = 4;
+            gap = 2;
+        } else if (size == :xl) {
+            spacing = 10;
+            gap = 10;
         }
         
-        // Width = (Digit + Spacing) * Count
-        // But last char doesn't visually have spacing, but xadvance includes it.
-        // drawTime logic: wH + gap + wC + gap + wM
-        // wH = len(hStr) * (digitWidth + spacing)
-        
-        var wH = hStr.length() * (digitWidth + spacing);
-        var wM = mStr.length() * (digitWidth + spacing);
-        var wC = colonWidth + spacing;
-        
-        // Visual correction: subtract spacing from the last element of each block?
-        // In drawTime we subtract spacing for centering calculation.
-        // Here we should return the "visual width" that TimeElement expects?
-        // TimeElement uses it to center the whole block.
-        // So we should return the same TotalWidth as drawTime calculates.
-        
-        // drawTime TotalWidth = wH + gap + wC + gap + wM
-        // But we are going to fix drawTime to use (wH-spacing) + gap + ...
-        
-        // Let's return the "Visual Width"
         var visualWH = wH - spacing;
         var visualWM = wM - spacing;
         var visualWC = wC - spacing;
@@ -149,6 +141,9 @@ class ThemeRenderer extends Core.BaseRenderer {
         if (size == :small) {
             spacing = 1;
             gap = 2;
+        } else if (size == :xl) {
+            spacing = 10;
+            gap = 10;
         }
         
         var visualWH = wH - spacing;
@@ -165,6 +160,13 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
 
     function getTextWidth(text as String, size as Symbol) as Number {
+        if (size == :xl) {
+            // XL Font: 13x13 dots, 4px size, 2px spacing -> 6px unit.
+            // Width = 13 * 6 = 78 per char.
+            // Spacing = 10.
+            // Width = Count * (Width + Spacing)
+            return text.length() * (78 + 10);
+        }
         // Use DotMatrix logic for width calculation as it matches our font generation logic
         applySize(size);
         return _dotMatrix.getTextWidth(text);
@@ -177,38 +179,49 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     function getIconHeight(size as Symbol) as Number {
         var config = SIZE_LARGE;
+        var rows = 7;
         switch (size) {
+            case :xl: 
+                config = SIZE_XL; 
+                rows = 13;
+                break;
             case :large: config = SIZE_LARGE; break;
             case :small: config = SIZE_SMALL; break;
             case :lines: config = SIZE_LINES; break;
         }
-        return 7 * (config[0] + config[1]);
+        return rows * (config[0] + config[1]);
     }
 
     function getTextHeight(size as Symbol) as Number {
         var config = SIZE_LARGE;
+        var rows = 7;
         switch (size) {
+            case :xl: 
+                config = SIZE_XL; 
+                rows = 13;
+                break;
             case :large: config = SIZE_LARGE; break;
             case :small: config = SIZE_SMALL; break;
             case :lines: config = SIZE_LINES; break;
         }
-        var rows = 7; // Unified 7 rows
         return rows * (config[0] + config[1]);
     }
     
     function getHeight(size as Symbol) as Number {
         // applySize(size); // Removed side effect
-        // DotMatrix height is always 7 units
-        // We need to expose the calculation: 7 * (dotSize + spacing)
-        // But DotMatrix doesn't expose 'getHeight' directly, so we calculate it here or add it to DotMatrix.
-        // Let's calculate it here based on our config.
+        // DotMatrix height is always 7 units (except XL which is 13)
         var config = SIZE_LARGE;
+        var rows = 7;
         switch (size) {
+            case :xl: 
+                config = SIZE_XL; 
+                rows = 13;
+                break;
             case :large: config = SIZE_LARGE; break;
             case :small: config = SIZE_SMALL; break;
             case :lines: config = SIZE_LINES; break;
         }
-        return 7 * (config[0] + config[1]);
+        return rows * (config[0] + config[1]);
     }
 
     function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, suffix as String?, size as Symbol) as Void {
@@ -219,12 +232,14 @@ class ThemeRenderer extends Core.BaseRenderer {
         if (size == :small) {
             gap = 4; // Default gap for Small (dotSize * 2 = 2 * 2)
             spacing = 1; // char_spacing for Small
+        } else if (size == :xl) {
+            gap = 10;
+            spacing = 10;
         }
         
         // Format time string
         var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
-        var sStr = seconds.format("%02d");
         var colon = ":";
         
         var wH = dc.getTextWidthInPixels(hStr, font);
@@ -239,73 +254,63 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Calculate Main Time Width (HH : MM) for centering
         var mainTimeWidth = visualWH + gap + visualWC + gap + visualWM;
         
-        var stackMode = (showSeconds && suffix != null);
-        var fontSmall = getFont(:small);
-        var wS = 0;
-        var visualWS = 0;
-        var wSuffix = 0;
-        var visualWSuffix = 0;
-
-        if (stackMode) {
-            // Stacked Mode: Seconds (Top) + Suffix (Bottom)
-            wS = dc.getTextWidthInPixels(sStr, fontSmall);
-            wSuffix = dc.getTextWidthInPixels(suffix, fontSmall);
-            
-            // Small font spacing is 1
-            visualWS = wS - 1;
-            visualWSuffix = wSuffix - 1;
-            
-        } else if (showSeconds) {
-            // Inline Seconds (Large)
-            wS = dc.getTextWidthInPixels(sStr, font);
-            visualWS = wS - spacing;
-        } else if (suffix != null) {
-            // Inline Suffix (Small)
-            wSuffix = dc.getTextWidthInPixels(suffix, fontSmall);
-            visualWSuffix = wSuffix - 1;
-        }
-        
         // Start X (Centered based on HH:MM only)
         var startX = x - (mainTimeWidth / 2);
         var currentX = startX;
         
-        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        // Define Inactive Color
+        var inactiveColor = 0x303030;
+        
+        // Helper to draw background + foreground
+        // We need to draw character by character to align background correctly
         
         // Draw Hours
-        dc.drawText(currentX, y, font, hStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawDigitBlock(dc, currentX, y, hStr, font, inactiveColor, _dotMatrix._color, size);
         currentX += visualWH + gap;
         
         // Draw Colon 1
-        dc.drawText(currentX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawDigitBlock(dc, currentX, y, colon, font, inactiveColor, _dotMatrix._color, size);
         currentX += visualWC + gap;
         
         // Draw Minutes
-        dc.drawText(currentX, y, font, mStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        drawDigitBlock(dc, currentX, y, mStr, font, inactiveColor, _dotMatrix._color, size);
         currentX += visualWM + gap;
         
-        if (stackMode) {
-            // Draw Stacked
-            var yTop = y - 15;
-            var yBottom = y + 15;
+        // Draw Separator Line
+        var fontHeight = getTextHeight(size);
+        var lineY = y + (fontHeight / 2) + 10;
+        dc.setColor(0x303030, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(startX, lineY, mainTimeWidth, 2);
+    }
+
+    // Helper to draw a string of digits with background
+    function drawDigitBlock(dc as Dc, x as Number, y as Number, text as String, font, bgColor as Number, fgColor as Number, size as Symbol) as Void {
+        var chars = text.toCharArray();
+        var currentX = x;
+        
+        // Determine Background Char
+        var bgChar = "{"; // Default Digit Background
+        var isColon = text.equals(":");
+        
+        for (var i = 0; i < chars.size(); i++) {
+            var charStr = chars[i].toString();
             
-            // Center align the stack elements relative to the stack column?
-            // Or Left align?
-            // Let's Left align to currentX.
+            // 1. Draw Background
+            if (size == :xl && !isColon) {
+                dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(currentX, y, font, bgChar, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
             
-            dc.drawText(currentX, yTop, fontSmall, sStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-            dc.drawText(currentX, yBottom, fontSmall, suffix, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            // 2. Draw Foreground
+            dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(currentX, y, font, charStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             
-        } else if (showSeconds) {
-            // Draw Colon 2
-            dc.drawText(currentX, y, font, colon, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-            currentX += visualWC + gap;
-            
-            // Draw Seconds
-            dc.drawText(currentX, y, font, sStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        } else if (suffix != null) {
-            // Draw Suffix (Bottom Aligned)
-            var ySuffix = y + 21; 
-            dc.drawText(currentX, ySuffix, fontSmall, suffix, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            // Advance X
+            // We need the width of this specific char
+            var charWidth = dc.getTextWidthInPixels(charStr, font);
+            // Note: getTextWidthInPixels includes the trailing spacing (xadvance)
+            // But we want to advance by exactly that amount for the next char
+            currentX += charWidth; 
         }
     }
 

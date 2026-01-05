@@ -7,14 +7,13 @@ module Core {
         private var _renderer as BaseRenderer;
         
         // Config
-        private var _suffixGap as Number = 10;
 
         function initialize(renderer as BaseRenderer) {
             _renderer = renderer;
         }
 
     function getHeight() as Number {
-        return _renderer.getHeight(:large);
+        return _renderer.getHeight(:xl);
     }
 
     function draw(dc as Dc, centerX as Number, centerY as Number, is24Hour as Boolean) as Void {
@@ -43,7 +42,7 @@ module Core {
         }
 
         // Draw Time
-        _renderer.drawTime(dc, centerX, centerY, hours, minutes, seconds, showSeconds, suffix, :large);
+        _renderer.drawTime(dc, centerX, centerY, hours, minutes, seconds, showSeconds, suffix, :xl);
     }
 }
 }

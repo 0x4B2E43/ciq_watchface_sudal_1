@@ -17,6 +17,7 @@ def generate_font(
     dot_spacing: int,
     char_spacing: int,
     shape: str = "circle",
+    digits_key: str = "digits",
 ) -> None:
     """Generates a bitmap font (.fnt and .png) from JSON patterns.
 
@@ -27,6 +28,7 @@ def generate_font(
         dot_spacing: Spacing between dots in pixels.
         char_spacing: Spacing between characters in pixels. If None, uses dot_spacing.
         shape: Shape of the dots ('circle' or 'square').
+        digits_key: Key in json_data to use for digits.
     """
     if char_spacing is None:
         char_spacing = dot_spacing
@@ -39,9 +41,29 @@ def generate_font(
     chars = {}
 
     # Digits (0-9)
-    if "digits" in json_data:
-        for idx, grid in enumerate(json_data["digits"]):
-            chars[str(idx)] = grid
+    if digits_key in json_data:
+        for idx, grid in enumerate(json_data[digits_key]):
+            if idx == 10:
+                # Only use index 10 as colon if colon_xl is NOT present or we are not in XL mode
+                if digits_key != "digits_13x13" or "colon_xl" not in json_data:
+                    chars[":"] = grid
+            else:
+                chars[str(idx)] = grid
+
+    # Special handling for XL Colon
+    if digits_key == "digits_13x13" and "colon_xl" in json_data:
+        # colon_xl is an array containing the grid at index 0
+        chars[":"] = json_data["colon_xl"][0]
+
+    # Generate Background Glyphs for XL Fonts
+    if digits_key == "digits_13x13":
+        # Digit Background (13x13 full grid)
+        # We use '{' as the key for the digit background
+        chars["{"] = [[1] * 13 for _ in range(13)]
+
+        # Colon Background (3x13 full grid)
+        # We use '|' as the key for the colon background
+        chars["|"] = [[1] * 3 for _ in range(13)]
 
     # Letters (A-Z, etc.)
     if "letters" in json_data:
@@ -49,7 +71,7 @@ def generate_font(
             chars[char] = grid
 
     # Colon
-    if "colon" in json_data:
+    if "colon" in json_data and ":" not in chars:
         chars[":"] = json_data["colon"]
 
     # Icons (Mapped to Private Use Area starting at 0xE000)
@@ -200,6 +222,26 @@ def main():
             dot_spacing=1,
             char_spacing=1,
             shape="square",
+        )
+
+        # XL Fonts (13x13 dots)
+        generate_font(
+            data,
+            "font_xl_circle",
+            dot_size=4,
+            dot_spacing=2,
+            char_spacing=10,
+            shape="circle",
+            digits_key="digits_13x13",
+        )
+        generate_font(
+            data,
+            "font_xl_square",
+            dot_size=4,
+            dot_spacing=2,
+            char_spacing=10,
+            shape="square",
+            digits_key="digits_13x13",
         )
 
     except FileNotFoundError:

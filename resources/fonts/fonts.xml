@@ -1,6 +1,8 @@
 <fonts>
     <font id="FontLargeCircle" filename="font_large_circle.fnt" />
     <font id="FontLargeSquare" filename="font_large_square.fnt" />
+    <font id="FontXLCircle" filename="font_xl_circle.fnt" />
+    <font id="FontXLSquare" filename="font_xl_square.fnt" />
     <font id="FontSmallCircle" filename="font_small_circle.fnt" />
     <font id="FontSmallSquare" filename="font_small_square.fnt" />
 </fonts>
