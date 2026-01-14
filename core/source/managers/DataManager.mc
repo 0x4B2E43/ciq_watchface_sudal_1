@@ -312,5 +312,37 @@ module Core {
             info.day
         ]);
     }
+
+    // ============================================
+    // getFormattedValue - Unified Data Formatting
+    // ============================================
+    // DataFieldType: 0=Battery, 1=Steps, 2=Calories, 3=HR, 4=None, 5=Pressure, 
+    //                7=PulseOx, 8=BodyBattery, 9=VO2Max, 10=HRV, 11=Stress, 12=Floors
+    function getFormattedValue(dataType as Number, batteryMode as Number) as String {
+        if (dataType == 0) {
+            if (batteryMode == 1) {
+                return batteryInDays.format("%d") + "d";
+            }
+            return battery.format("%d");
+        }
+        else if (dataType == 1) { return steps.format("%d"); }
+        else if (dataType == 2) { return calories.format("%d"); }
+        else if (dataType == 3) { return heartRate.format("%d"); }
+        else if (dataType == 4) { return ""; } // None
+        else if (dataType == 5) { 
+            if (pressure != null) { 
+                return (pressure / 100).format("%d"); 
+            }
+            return "--"; 
+        }
+        else if (dataType == 7) { return pulseOx.format("%d"); }
+        else if (dataType == 8) { return bodyBattery.format("%d"); }
+        else if (dataType == 9) { return vo2Max.format("%d"); }
+        else if (dataType == 10) { return hrvStatus.format("%d"); }
+        else if (dataType == 11) { return stress.format("%d"); }
+        else if (dataType == 12) { return floorsClimbed.format("%d"); }
+        
+        return "";
+    }
 }
 }
