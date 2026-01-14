@@ -19,8 +19,13 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowSeconds" title="Show Seconds">
-        <settingConfig type="boolean" />
+    <setting propertyKey="@Properties.SecondaryDisplay" title="@Strings.SecondaryDisplayTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SecondaryDisplaySeconds</listEntry>
+            <listEntry value="1">@Strings.SecondaryDisplayAMPM</listEntry>
+            <listEntry value="2">@Strings.SecondaryDisplayYear</listEntry>
+            <listEntry value="3">@Strings.SecondaryDisplayNone</listEntry>
+        </settingConfig>
     </setting>
 
     <setting propertyKey="@Properties.BottomBarData" title="@Strings.BottomBarDataTitle">
@@ -47,10 +52,6 @@
 
     <setting propertyKey="@Properties.NightEndHour" title="@Strings.NightEndHourTitle">
         <settingConfig type="numeric" min="0" max="23" />
-    </setting>
-
-    <setting propertyKey="@Properties.DebugGoalReached" title="Debug: Force Goal Reached">
-        <settingConfig type="boolean" />
     </setting>
 
     <setting propertyKey="@Properties.DataFieldTopLeft" title="@Strings.DataFieldTopLeftTitle">

@@ -16,7 +16,7 @@ module Core {
     public var foregroundColor as Number = 0xFFFFFF;
     public var backgroundColor as Number = 0x000000;
     public var dotShape as Number = 1; // 0: Circle, 1: Square
-    public var showSeconds as Boolean = true;
+    public var secondaryDisplay as Number = 0; // 0: Seconds, 1: AM/PM, 2: Year, 3: None
     public var bottomBarData as Number = 0; // 0: Battery, 1: Steps, 2: Floors, 3: Calories, 4: Active Min
     public var dateFormat as Number = 0; // 0: DD MMM YYYY, 1: MMM DD YYYY, 2: YYYY MMM DD
     public var batteryDisplayMode as Number = 0; // 0: Percentage, 1: Days
@@ -37,9 +37,6 @@ module Core {
     
     // Premium Status (Simulated)
     public var isPremium as Boolean = true;
-    
-    // Debug
-    public var debugGoalReached as Boolean = false;
     
     // Version counter to track changes
     public var version as Number = 0;
@@ -75,14 +72,11 @@ module Core {
             val = Application.Properties.getValue("DotShape");
             if (dotShape != val) { dotShape = val; changed = true; }
 
-            val = Application.Properties.getValue("ShowSeconds");
-            if (val != null && showSeconds != val) { showSeconds = val; changed = true; }
+            val = Application.Properties.getValue("SecondaryDisplay");
+            if (val != null && secondaryDisplay != val) { secondaryDisplay = val; changed = true; }
 
             val = Application.Properties.getValue("BottomBarData");
             if (val != null && bottomBarData != val) { bottomBarData = val; changed = true; }
-
-            val = Application.Properties.getValue("DebugGoalReached");
-            if (val != null && debugGoalReached != val) { debugGoalReached = val; changed = true; }
 
             val = Application.Properties.getValue("DateFormat");
             if (dateFormat != val) { dateFormat = val; changed = true; }
@@ -132,6 +126,33 @@ module Core {
         } catch (e) {
             System.println("Error saving setting: " + key);
         }
+    }
+
+    // Check if current time is in night mode period
+    function isNightMode() as Boolean {
+        var clockTime = System.getClockTime();
+        var currentHour = clockTime.hour;
+        
+        // Handle overnight case (e.g., 22:00 - 07:00)
+        if (nightStartHour > nightEndHour) {
+            // Night spans midnight: 22 <= current OR current < 7
+            return (currentHour >= nightStartHour || currentHour < nightEndHour);
+        } else if (nightStartHour < nightEndHour) {
+            // Night within same day: e.g., 01:00 - 05:00
+            return (currentHour >= nightStartHour && currentHour < nightEndHour);
+        } else {
+            // nightStartHour == nightEndHour means disabled
+            return false;
+        }
+    }
+    
+    // Get icon color for a position
+    // position: 0=TL, 2=TR
+    // Returns the color value, or -1 if should use default foreground color
+    function getIconColor(position as Number) as Number {
+        if (position == 0) { return iconColorTopLeft; }
+        else if (position == 2) { return iconColorTopRight; }
+        return -1;
     }
 
     // Helper to determine which data field to show

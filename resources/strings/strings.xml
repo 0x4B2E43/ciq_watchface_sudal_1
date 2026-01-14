@@ -18,6 +18,12 @@
     <string id="ShapeCircle">Circle</string>
     <string id="ShapeSquare">Square</string>
 
+    <string id="SecondaryDisplayTitle">Secondary Display</string>
+    <string id="SecondaryDisplaySeconds">Seconds</string>
+    <string id="SecondaryDisplayAMPM">AM/PM</string>
+    <string id="SecondaryDisplayYear">Year</string>
+    <string id="SecondaryDisplayNone">None</string>
+
     <string id="DateFormatTitle">Date Format</string>
     <string id="DateFormatDDMMYYYY">DD MMM YYYY</string>
     <string id="DateFormatMMDDYYYY">MMM DD YYYY</string>

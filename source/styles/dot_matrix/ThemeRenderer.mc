@@ -131,7 +131,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         return visualWH + gap + visualWC + gap + visualWM;
     }
 
-    function getTimeRightEdgeOffset(hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, size as Symbol) as Number {
+    function getTimeRightEdgeOffset(hours as Number, minutes as Number, seconds as Number, secondaryDisplay as Number, size as Symbol) as Number {
         var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
         var sStr = seconds.format("%02d");
@@ -157,7 +157,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         var visualWC = wC - spacing;
         
         var totalWidth = visualWH + gap + visualWC + gap + visualWM;
-        if (showSeconds) {
+        if (secondaryDisplay == 0) { // Seconds
             totalWidth += gap + visualWC + gap + visualWS;
         }
         
@@ -229,7 +229,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         return rows * (config[0] + config[1]);
     }
 
-    function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, seconds as Number, showSeconds as Boolean, suffix as String?, size as Symbol) as Void {
+    function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, seconds as Number, secondaryDisplay as Number, suffix as String?, size as Symbol) as Void {
         var font = getFont(size);
         var gap = 14; // Default gap for Large (dotSize * 2 = 7 * 2)
         var spacing = 7; // char_spacing for Large
@@ -305,10 +305,17 @@ class ThemeRenderer extends Core.BaseRenderer {
         var settings = Core.SettingsManager.getInstance();
         var dataManager = Core.DataManager.getInstance();
         
-        // Use DataFieldTopLeft for the Left item, and DataFieldTopRight for the Right item
-        // Note: Variable naming might be misleading slightly (dataType1 is Left, dataType2 is Right)
-        var dataType1 = settings.dataFieldTopLeft; 
-        var dataType2 = settings.dataFieldTopRight; 
+        // Check if we're in night mode (for premium users)
+        var isNight = settings.isNightMode();
+        
+        // Use getDataFieldType to get the correct data field based on day/night mode
+        // position: 0=TopLeft, 2=TopRight
+        var dataType1 = settings.getDataFieldType(0, isNight); 
+        var dataType2 = settings.getDataFieldType(2, isNight); 
+        
+        // Get icon colors (-1 means use foreground color)
+        var iconColor1 = settings.getIconColor(0);
+        var iconColor2 = settings.getIconColor(2);
 
         var dataStr1 = "";
         var iconId1 = dataType1;
@@ -388,8 +395,12 @@ class ThemeRenderer extends Core.BaseRenderer {
         if (!dataStr1.equals("")) {
              var dataX1 = startX;
              
-             // Icon is drawn Top-Left aligned
-             drawIcon(dc, dataX1, dataY, iconId1, :small);
+             // Icon is drawn Top-Left aligned, with custom color if set
+             if (iconColor1 != -1) {
+                 drawIconWithColor(dc, dataX1, dataY, iconId1, :small, iconColor1);
+             } else {
+                 drawIcon(dc, dataX1, dataY, iconId1, :small);
+             }
              
              // Use drawDigitBlock for Data 1 (Supports Background)
              var fontSmall = getFont(:small);
@@ -407,7 +418,12 @@ class ThemeRenderer extends Core.BaseRenderer {
              var rightEdge = startX + mainTimeWidth;
              var dataX2 = rightEdge - width2;
 
-             drawIcon(dc, dataX2, dataY, iconId2, :small);
+             // Icon with custom color if set
+             if (iconColor2 != -1) {
+                 drawIconWithColor(dc, dataX2, dataY, iconId2, :small, iconColor2);
+             } else {
+                 drawIcon(dc, dataX2, dataY, iconId2, :small);
+             }
              
              // Use drawDigitBlock for Data 2 as well (Supports Background)
              var fontSmall = getFont(:small);
@@ -458,8 +474,22 @@ class ThemeRenderer extends Core.BaseRenderer {
         // 3. Day of Week (e.g. Mon) -> Above M1 (Right Aligned)
         dc.drawText(xM1_Right, dowY, fontAZ, dowStr, Graphics.TEXT_JUSTIFY_RIGHT);
         
-        // 4. Seconds (e.g. 59) -> Above M2 (Right Aligned)
-        dc.drawText(xM2_Right, dowY, fontAZ, sStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        // 4. Secondary Display -> Above M2 (Right Aligned)
+        // secondaryDisplay: 0=Seconds, 1=AM/PM, 2=Year, 3=None
+        if (secondaryDisplay == 0) {
+            // Seconds
+            dc.drawText(xM2_Right, dowY, fontAZ, sStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        } else if (secondaryDisplay == 1) {
+            // AM/PM
+            if (suffix != null) {
+                dc.drawText(xM2_Right, dowY, fontAZ, suffix, Graphics.TEXT_JUSTIFY_RIGHT);
+            }
+        } else if (secondaryDisplay == 2) {
+            // Year (e.g. 26)
+            var yearStr = (info.year % 100).format("%02d");
+            dc.drawText(xM2_Right, dowY, fontAZ, yearStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        }
+        // secondaryDisplay == 3: None, don't draw anything
 
         // ------------------------------------------
                 // Define Inactive Color

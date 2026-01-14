@@ -18,8 +18,7 @@
     <property id="DataFieldTopLeftNight" type="number">-1</property>
     <property id="DataFieldTopRightNight" type="number">-1</property>
 
-    <property id="ShowSeconds" type="boolean">true</property>
+    <property id="SecondaryDisplay" type="number">0</property>
     <property id="BottomBarData" type="number">0</property>
     <property id="BatteryDisplayMode" type="number">0</property>
-    <property id="DebugGoalReached" type="boolean">false</property>
 </properties>

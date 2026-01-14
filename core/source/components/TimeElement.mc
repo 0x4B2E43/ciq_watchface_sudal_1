@@ -24,11 +24,11 @@ module Core {
         var suffix = null;
         
         var settings = SettingsManager.getInstance();
-        var showSeconds = settings.showSeconds;
+        var secondaryDisplay = settings.secondaryDisplay;
         
         // Hide seconds in Low Power Mode to prevent static seconds
         if (BurnInManager.getInstance().isLowPower()) {
-            showSeconds = false;
+            secondaryDisplay = 3; // None
         }
 
         if (!is24Hour) {
@@ -42,7 +42,7 @@ module Core {
         }
 
         // Draw Time
-        _renderer.drawTime(dc, centerX, centerY, hours, minutes, seconds, showSeconds, suffix, :xl);
+        _renderer.drawTime(dc, centerX, centerY, hours, minutes, seconds, secondaryDisplay, suffix, :xl);
     }
 }
 }

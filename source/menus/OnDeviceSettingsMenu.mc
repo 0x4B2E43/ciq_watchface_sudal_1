@@ -35,9 +35,11 @@ class OnDeviceSettingsMenu extends WatchUi.Menu2 {
         var shapeLabel = (currentShape == 0) ? "Circle" : "Square";
         addItem(new WatchUi.MenuItem("Shape", shapeLabel, "shape", null));
 
-        // Show Seconds
-        var showSeconds = Core.SettingsManager.getInstance().showSeconds;
-        addItem(new WatchUi.ToggleMenuItem("Show Seconds", null, "show_seconds", showSeconds, null));
+        // Secondary Display
+        var secondaryDisplay = Core.SettingsManager.getInstance().secondaryDisplay;
+        var secondaryLabels = ["Seconds", "AM/PM", "Year", "None"];
+        var secondaryLabel = secondaryLabels[secondaryDisplay];
+        addItem(new WatchUi.MenuItem("Secondary", secondaryLabel, "secondary", null));
     }
 }
 
@@ -64,12 +66,15 @@ class OnDeviceSettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             // Update Label
             var shapeLabel = (newShape == 0) ? "Circle" : "Square";
             item.setSubLabel(shapeLabel);
-        } else if (id.equals("show_seconds")) {
-            // Toggle Show Seconds
-            if (item instanceof WatchUi.ToggleMenuItem) {
-                var showSeconds = item.isEnabled();
-                Core.SettingsManager.getInstance().setAndSaveValue("ShowSeconds", showSeconds);
-            }
+        } else if (id.equals("secondary")) {
+            // Cycle Secondary Display: 0 -> 1 -> 2 -> 3 -> 0
+            var current = Core.SettingsManager.getInstance().secondaryDisplay;
+            var newVal = (current + 1) % 4;
+            Core.SettingsManager.getInstance().setAndSaveValue("SecondaryDisplay", newVal);
+            
+            // Update Label
+            var labels = ["Seconds", "AM/PM", "Year", "None"];
+            item.setSubLabel(labels[newVal]);
         }
     }
 }
