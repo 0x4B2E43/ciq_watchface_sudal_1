@@ -1,6 +1,9 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
+import Toybox.ActivityMonitor;
 import Core;
 
 // This class acts as the Bridge/Adapter between the generic Components and the specific DotMatrix implementation.
@@ -22,6 +25,7 @@ class ThemeRenderer extends Core.BaseRenderer {
     private var _fontLargeSquare;
     private var _fontSmallCircle;
     private var _fontSmallSquare;
+    private var _fontAZ;
     
     private var _shape as Number = 1; // 0: Circle, 1: Square
 
@@ -37,6 +41,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         _fontLargeSquare = WatchUi.loadResource(Rez.Fonts.FontLargeSquare);
         _fontSmallCircle = WatchUi.loadResource(Rez.Fonts.FontSmallCircle);
         _fontSmallSquare = WatchUi.loadResource(Rez.Fonts.FontSmallSquare);
+        _fontAZ = WatchUi.loadResource(Rez.Fonts.FontAZ);
     }
 
     function setColor(color as Number) as Void {
@@ -49,7 +54,7 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
     
     // Helper to get correct font based on size and shape
-    private function getFont(size as Symbol) {
+    public function getFont(size as Symbol) {
         if (size == :xl) {
             return (_shape == 1) ? _fontXLSquare : _fontXLCircle;
         }
@@ -235,11 +240,14 @@ class ThemeRenderer extends Core.BaseRenderer {
         } else if (size == :xl) {
             gap = 10;
             spacing = 10;
+        } else if (size == :large) {
+             spacing = 7; // Specifically set for Large
         }
         
         // Format time string
         var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
+        var sStr = seconds.format("%02d");
         var colon = ":";
         
         var wH = dc.getTextWidthInPixels(hStr, font);
@@ -257,8 +265,204 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Start X (Centered based on HH:MM only)
         var startX = x - (mainTimeWidth / 2);
         var currentX = startX;
+                // --- Draw Day of Week (Above 1st Digit) ---
+        // Calculate DOW Index manually to ensure English strings for the custom font
+        // Garmin Epoch (Jan 1 1990) is a Monday.
+        var now = Time.now();
+        var clockTime = System.getClockTime();
+        var timeZoneOffset = clockTime.timeZoneOffset;
+        var localNow = now.value() + timeZoneOffset;
+        var days = localNow / 86400;
+        var dowIndex = days % 7; // 0=Mon, 1=Tue...
         
-        // Define Inactive Color
+        var daysStr = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        var dowStr = daysStr[dowIndex];
+        
+        // Use FORMAT_SHORT to get month as number (1-12) so we can map to English strings
+        var info = Gregorian.info(now, Time.FORMAT_SHORT);
+        var dayStr = info.day.format("%02d");
+        
+        var monthsStr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        // info.month is 1-12
+        var monthStr = monthsStr[info.month - 1];
+        
+        // Use FontAZ for DOW and Month
+        var fontAZ = _fontAZ;
+        var fontAZHeight = dc.getFontHeight(fontAZ);
+        
+        var fontHeight = getTextHeight(size);
+        
+        // Calculate Header Text Y (Above the Time)
+        // Original gap was 10. Let's keep the text floating above the time.
+        var dowY = (y - (fontHeight / 2)) - 10 - fontAZHeight;
+        
+        // Draw Top Separator Line (ABOVE the Header Text)
+        // dowY is the top of the header text.
+        // Line should be above that.
+        var topLineY = dowY - 4; // Add small padding above text
+
+        // --- Draw Configurable Data Field (Above Top Line) ---
+        var settings = Core.SettingsManager.getInstance();
+        var dataManager = Core.DataManager.getInstance();
+        
+        // Use DataFieldTopLeft for the Left item, and DataFieldTopRight for the Right item
+        // Note: Variable naming might be misleading slightly (dataType1 is Left, dataType2 is Right)
+        var dataType1 = settings.dataFieldTopLeft; 
+        var dataType2 = settings.dataFieldTopRight; 
+
+        var dataStr1 = "";
+        var iconId1 = dataType1;
+        var dataStr2 = "";
+        var iconId2 = dataType2;
+
+        // --- Helper Logic for Data 1 (Left) ---
+        if (dataType1 != 4) {
+             if (dataType1 == 0) {
+                 // Battery - check display mode
+                 if (settings.batteryDisplayMode == 1) {
+                     dataStr1 = dataManager.batteryInDays.format("%d") + "d";
+                 } else {
+                     dataStr1 = dataManager.battery.format("%d");
+                 }
+             }
+             else if (dataType1 == 1) { dataStr1 = dataManager.steps.format("%d"); }
+             else if (dataType1 == 2) { dataStr1 = dataManager.calories.format("%d"); }
+             else if (dataType1 == 3) { dataStr1 = dataManager.heartRate.format("%d"); }
+             else if (dataType1 == 5) { iconId1=5; if (dataManager.pressure!=null) { dataStr1=(dataManager.pressure/100).format("%d"); } else { dataStr1="--"; } }
+             else if (dataType1 == 7) { dataStr1 = dataManager.pulseOx.format("%d"); }
+             else if (dataType1 == 8) { dataStr1 = dataManager.bodyBattery.format("%d"); }
+             else if (dataType1 == 9) { dataStr1 = dataManager.vo2Max.format("%d"); }
+             else if (dataType1 == 10) { dataStr1 = dataManager.hrvStatus.format("%d"); }
+             else if (dataType1 == 11) { dataStr1 = dataManager.stress.format("%d"); }
+             else if (dataType1 == 12) { dataStr1 = dataManager.floorsClimbed.format("%d"); }
+        }
+
+        // --- Helper Logic for Data 2 (Right) ---
+        if (dataType2 != 4) {
+             if (dataType2 == 0) {
+                 // Battery - check display mode
+                 if (settings.batteryDisplayMode == 1) {
+                     dataStr2 = dataManager.batteryInDays.format("%d") + "d";
+                 } else {
+                     dataStr2 = dataManager.battery.format("%d");
+                 }
+             }
+             else if (dataType2 == 1) { dataStr2 = dataManager.steps.format("%d"); }
+             else if (dataType2 == 2) { dataStr2 = dataManager.calories.format("%d"); }
+             else if (dataType2 == 3) { dataStr2 = dataManager.heartRate.format("%d"); }
+             else if (dataType2 == 5) { iconId2=5; if (dataManager.pressure!=null) { dataStr2=(dataManager.pressure/100).format("%d"); } else { dataStr2="--"; } }
+             else if (dataType2 == 7) { dataStr2 = dataManager.pulseOx.format("%d"); }
+             else if (dataType2 == 8) { dataStr2 = dataManager.bodyBattery.format("%d"); }
+             else if (dataType2 == 9) { dataStr2 = dataManager.vo2Max.format("%d"); }
+             else if (dataType2 == 10) { dataStr2 = dataManager.hrvStatus.format("%d"); }
+             else if (dataType2 == 11) { dataStr2 = dataManager.stress.format("%d"); }
+             else if (dataType2 == 12) { dataStr2 = dataManager.floorsClimbed.format("%d"); }
+        }
+
+        // --- Render ---
+        var iconWidth1 = 0; var textWidth1 = 0;
+        var iconWidth2 = 0; var textWidth2 = 0;
+        var iconGap = 3; // Separate Icon and Text nicely
+        var itemGap = 10; // Gap between two data items
+        
+        if (!dataStr1.equals("")) {
+             iconWidth1 = getIconWidth(iconId1, :small);
+             textWidth1 = getTextWidth(dataStr1, :small);
+        }
+        if (!dataStr2.equals("")) {
+             iconWidth2 = getIconWidth(iconId2, :small);
+             textWidth2 = getTextWidth(dataStr2, :small);
+        }
+        
+        var totalWidth = 0;
+        if (!dataStr1.equals("")) { totalWidth += iconWidth1 + iconGap + textWidth1; }
+        if (!dataStr2.equals("")) { 
+             if (totalWidth > 0) { totalWidth += itemGap; }
+             totalWidth += iconWidth2 + iconGap + textWidth2; 
+        }
+        
+        var smallFontHeight = getTextHeight(:small);
+        var dataY = topLineY - smallFontHeight - 10;
+        
+        // Draw Item 1 (Left Aligned)
+        if (!dataStr1.equals("")) {
+             var dataX1 = startX;
+             
+             // Icon is drawn Top-Left aligned
+             drawIcon(dc, dataX1, dataY, iconId1, :small);
+             
+             // Use drawDigitBlock for Data 1 (Supports Background)
+             var fontSmall = getFont(:small);
+             var inactiveColor = 0x303030; // Dark Gray
+             
+             // drawDigitBlock uses VCENTER, so we need to pass the vertical center Y
+             var centerY = dataY + (smallFontHeight / 2);
+             
+             drawDigitBlock(dc, dataX1 + iconWidth1 + iconGap, centerY, dataStr1, fontSmall, inactiveColor, _dotMatrix._color, :small);
+        }
+        
+        // Draw Item 2 (Right Aligned)
+        if (!dataStr2.equals("")) {
+             var width2 = iconWidth2 + iconGap + textWidth2;
+             var rightEdge = startX + mainTimeWidth;
+             var dataX2 = rightEdge - width2;
+
+             drawIcon(dc, dataX2, dataY, iconId2, :small);
+             
+             // Use drawDigitBlock for Data 2 as well (Supports Background)
+             var fontSmall = getFont(:small);
+             var inactiveColor = 0x303030; // Dark Gray
+             var centerY = dataY + (smallFontHeight / 2);
+
+             drawDigitBlock(dc, dataX2 + iconWidth2 + iconGap, centerY, dataStr2, fontSmall, inactiveColor, _dotMatrix._color, :small);
+        }
+
+        dc.setColor(0x303030, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(startX, topLineY, mainTimeWidth, 2);
+        
+        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        
+        // --- Calculate Horizontal Positions for Alignment ---
+        // Need specific widths of single digits to align headers precisely.
+        // Assumes uniform digit width essentially.
+        var wOneDigit = dc.getTextWidthInPixels("0", font) - spacing; // Approximate visual width of one digit
+        
+        // H1 Right Edge: Start + Width of 1st Digit
+        var xH1_Right = startX + wOneDigit;
+        
+        // H2 Left Edge: Start + Width of 1st Digit + Gap
+        // Note: getTextWidthInPixels("HH") includes internal spacing.
+        // H2 starts after H1 + Spacing? 
+        // Based on drawTime logic: HStr is drawn as one block "HH".
+        // drawDigitBlock iterates chars. x advances by charWidth + spacing.
+        // So H2 starts at startX + wOneDigit + spacing.
+        var xH2_Left = startX + wOneDigit + spacing;
+        
+        // M1 Right Edge: Need start of Minutes block + Width of 1st Digit
+        // Minutes Start = startX + visualWH (HH width) + gap + visualWC (Colon width) + gap
+        var startX_Min = startX + visualWH + gap + visualWC + gap;
+        var xM1_Right = startX_Min + wOneDigit;
+        
+        // M2 Right Edge: End of Minutes Block (approximately)
+        var xM2_Right = startX_Min + visualWM;
+        
+        // --- PROPER DRAWING ---
+        
+        // 1. Month (e.g. Jan) -> Above H1 (Right Aligned)
+        dc.drawText(xH1_Right, dowY, fontAZ, monthStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        
+        // 2. Date (e.g. /08) -> Above H2 (Left Aligned)
+        var dateStr = "/" + dayStr;
+        dc.drawText(xH2_Left, dowY, fontAZ, dateStr, Graphics.TEXT_JUSTIFY_LEFT); 
+        
+        // 3. Day of Week (e.g. Mon) -> Above M1 (Right Aligned)
+        dc.drawText(xM1_Right, dowY, fontAZ, dowStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        
+        // 4. Seconds (e.g. 59) -> Above M2 (Right Aligned)
+        dc.drawText(xM2_Right, dowY, fontAZ, sStr, Graphics.TEXT_JUSTIFY_RIGHT);
+
+        // ------------------------------------------
+                // Define Inactive Color
         var inactiveColor = 0x303030;
         
         // Helper to draw background + foreground
@@ -277,7 +481,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         currentX += visualWM + gap;
         
         // Draw Separator Line
-        var fontHeight = getTextHeight(size);
+        fontHeight = getTextHeight(size);
         var lineY = y + (fontHeight / 2) + 10;
         dc.setColor(0x303030, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(startX, lineY, mainTimeWidth, 2);
@@ -296,7 +500,7 @@ class ThemeRenderer extends Core.BaseRenderer {
             var charStr = chars[i].toString();
             
             // 1. Draw Background
-            if (size == :xl && !isColon) {
+            if ((size == :xl || size == :small) && !isColon) {
                 dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
                 dc.drawText(currentX, y, font, bgChar, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             }
@@ -452,7 +656,7 @@ class ThemeRenderer extends Core.BaseRenderer {
                 dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
             } else {
                 // Inactive: Use Dimmed Color
-                dc.setColor(0x444444, Graphics.COLOR_TRANSPARENT);
+                dc.setColor(0x303030, Graphics.COLOR_TRANSPARENT);
             }
             
             // Draw the 3x2 Icon

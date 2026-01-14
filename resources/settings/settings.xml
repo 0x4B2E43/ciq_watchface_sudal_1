@@ -19,20 +19,17 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowBatteryBar" title="@Strings.ShowBatteryBarTitle">
-        <settingConfig type="boolean" />
-    </setting>
-
     <setting propertyKey="@Properties.ShowSeconds" title="Show Seconds">
         <settingConfig type="boolean" />
     </setting>
 
-    <setting propertyKey="@Properties.RightBarData" title="@Strings.RightBarDataTitle">
+    <setting propertyKey="@Properties.BottomBarData" title="@Strings.BottomBarDataTitle">
         <settingConfig type="list">
-            <listEntry value="0">@Strings.BarDataNone</listEntry>
+            <listEntry value="0">@Strings.BarDataBattery</listEntry>
             <listEntry value="1">@Strings.BarDataSteps</listEntry>
             <listEntry value="2">@Strings.BarDataFloors</listEntry>
-            <listEntry value="3">@Strings.BarDataBattery</listEntry>
+            <listEntry value="3">@Strings.BarDataCalories</listEntry>
+            <listEntry value="4">@Strings.BarDataActiveMinutes</listEntry>
         </settingConfig>
     </setting>
 
@@ -104,54 +101,6 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.DataFieldTopCenter" title="@Strings.DataFieldTopCenterTitle">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.DataFieldTopCenterNight" title="@Strings.NightOnlyTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.DataFieldSameAsDay</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.IconColorTopCenter" title="@Strings.IconColorTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.ColorDefault</listEntry>
-            <listEntry value="0xFFFFFF">@Strings.ColorWhite</listEntry>
-            <listEntry value="0x6A8493">@Strings.ColorMorandiBlue</listEntry>
-            <listEntry value="0x8FA691">@Strings.ColorMorandiGreen</listEntry>
-            <listEntry value="0xBC8F8F">@Strings.ColorMorandiPink</listEntry>
-            <listEntry value="0xD4C4A8">@Strings.ColorMorandiYellow</listEntry>
-            <listEntry value="0xB6A6CA">@Strings.ColorMorandiPurple</listEntry>
-            <listEntry value="0xA9A9A9">@Strings.ColorMorandiGrey</listEntry>
-        </settingConfig>
-    </setting>
-
     <setting propertyKey="@Properties.DataFieldTopRight" title="@Strings.DataFieldTopRightTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.DataFieldBattery</listEntry>
@@ -200,147 +149,10 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.DataFieldBottomLeft" title="@Strings.DataFieldBottomLeftTitle">
+    <setting propertyKey="@Properties.BatteryDisplayMode" title="@Strings.BatteryDisplayModeTitle">
         <settingConfig type="list">
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.DataFieldBottomLeftNight" title="@Strings.NightOnlyTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.DataFieldSameAsDay</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.IconColorBottomLeft" title="@Strings.IconColorTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.ColorDefault</listEntry>
-            <listEntry value="0xFFFFFF">@Strings.ColorWhite</listEntry>
-            <listEntry value="0x6A8493">@Strings.ColorMorandiBlue</listEntry>
-            <listEntry value="0x8FA691">@Strings.ColorMorandiGreen</listEntry>
-            <listEntry value="0xBC8F8F">@Strings.ColorMorandiPink</listEntry>
-            <listEntry value="0xD4C4A8">@Strings.ColorMorandiYellow</listEntry>
-            <listEntry value="0xB6A6CA">@Strings.ColorMorandiPurple</listEntry>
-            <listEntry value="0xA9A9A9">@Strings.ColorMorandiGrey</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.DataFieldBottomCenter" title="@Strings.DataFieldBottomCenterTitle">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.DataFieldBottomCenterNight" title="@Strings.NightOnlyTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.DataFieldSameAsDay</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.IconColorBottomCenter" title="@Strings.IconColorTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.ColorDefault</listEntry>
-            <listEntry value="0xFFFFFF">@Strings.ColorWhite</listEntry>
-            <listEntry value="0x6A8493">@Strings.ColorMorandiBlue</listEntry>
-            <listEntry value="0x8FA691">@Strings.ColorMorandiGreen</listEntry>
-            <listEntry value="0xBC8F8F">@Strings.ColorMorandiPink</listEntry>
-            <listEntry value="0xD4C4A8">@Strings.ColorMorandiYellow</listEntry>
-            <listEntry value="0xB6A6CA">@Strings.ColorMorandiPurple</listEntry>
-            <listEntry value="0xA9A9A9">@Strings.ColorMorandiGrey</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.DataFieldBottomRight" title="@Strings.DataFieldBottomRightTitle">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.DataFieldBottomRightNight" title="@Strings.NightOnlyTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.DataFieldSameAsDay</listEntry>
-            <listEntry value="4">@Strings.DataFieldNone</listEntry>
-            <listEntry value="0">@Strings.DataFieldBattery</listEntry>
-            <listEntry value="1">@Strings.DataFieldSteps</listEntry>
-            <listEntry value="2">@Strings.DataFieldCalories</listEntry>
-            <listEntry value="3">@Strings.DataFieldHeartRate</listEntry>
-            <listEntry value="5">@Strings.DataFieldPressure</listEntry>
-            <listEntry value="7">@Strings.DataFieldPulseOx</listEntry>
-            <listEntry value="8">@Strings.DataFieldBodyBattery</listEntry>
-            <listEntry value="9">@Strings.DataFieldVO2Max</listEntry>
-            <listEntry value="10">@Strings.DataFieldHRV</listEntry>
-            <listEntry value="11">@Strings.DataFieldStress</listEntry>
-            <listEntry value="12">@Strings.DataFieldFloors</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.IconColorBottomRight" title="@Strings.IconColorTitle">
-        <settingConfig type="list">
-            <listEntry value="-1">@Strings.ColorDefault</listEntry>
-            <listEntry value="0xFFFFFF">@Strings.ColorWhite</listEntry>
-            <listEntry value="0x6A8493">@Strings.ColorMorandiBlue</listEntry>
-            <listEntry value="0x8FA691">@Strings.ColorMorandiGreen</listEntry>
-            <listEntry value="0xBC8F8F">@Strings.ColorMorandiPink</listEntry>
-            <listEntry value="0xD4C4A8">@Strings.ColorMorandiYellow</listEntry>
-            <listEntry value="0xB6A6CA">@Strings.ColorMorandiPurple</listEntry>
-            <listEntry value="0xA9A9A9">@Strings.ColorMorandiGrey</listEntry>
+            <listEntry value="0">@Strings.BatteryDisplayPercent</listEntry>
+            <listEntry value="1">@Strings.BatteryDisplayDays</listEntry>
         </settingConfig>
     </setting>
 

@@ -24,11 +24,7 @@
     <string id="DateFormatYYYYMMDD">YYYY MMM DD</string>
 
     <string id="DataFieldTopLeftTitle">Top Left Data</string>
-    <string id="DataFieldTopCenterTitle">Top Center Data</string>
     <string id="DataFieldTopRightTitle">Top Right Data</string>
-    <string id="DataFieldBottomLeftTitle">Bottom Left Data</string>
-    <string id="DataFieldBottomCenterTitle">Bottom Center Data</string>
-    <string id="DataFieldBottomRightTitle">Bottom Right Data</string>
     
     <string id="DataFieldBattery">Battery</string>
     <string id="DataFieldSteps">Steps</string>
@@ -52,11 +48,15 @@
     <string id="IconColorTitle">Icon Color</string>
     <string id="ColorDefault">Default</string>
 
-    <string id="ShowBatteryBarTitle">Show Battery Bar</string>
-
-    <string id="RightBarDataTitle">Right Bar Data</string>
+    <string id="BottomBarDataTitle">Bottom Bar Data</string>
     <string id="BarDataNone">None</string>
     <string id="BarDataSteps">Steps</string>
     <string id="BarDataFloors">Floors</string>
     <string id="BarDataBattery">Battery</string>
+    <string id="BarDataCalories">Calories</string>
+    <string id="BarDataActiveMinutes">Active Minutes</string>
+
+    <string id="BatteryDisplayModeTitle">Battery Display Mode</string>
+    <string id="BatteryDisplayPercent">Percentage (%)</string>
+    <string id="BatteryDisplayDays">Days Remaining</string>
 </strings>

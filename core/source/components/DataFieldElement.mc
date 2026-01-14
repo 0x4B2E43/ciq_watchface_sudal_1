@@ -10,8 +10,10 @@ module Core {
         private var _anchor as Number; // 0: Left, 1: Right
         private var _font as Symbol;
         private var _iconColor as Number = -1; // -1 means use default/foreground color
+        private var _batteryDisplayMode as Number = 0; // 0: Percentage, 1: Days
 
         private var _lastVal as Float = -1.0; // Use Float to cover both Number and Float
+        private var _lastBatteryMode as Number = -1; // Track battery mode changes
         private var _cachedStr as String = "";
 
         function initialize(renderer as BaseRenderer, dataManager as DataManager, type as Number, anchor as Number, font as Symbol) {
@@ -34,6 +36,10 @@ module Core {
             _iconColor = color;
         }
 
+        function setBatteryDisplayMode(mode as Number) as Void {
+            _batteryDisplayMode = mode;
+        }
+
         function getHeight() as Number {
             if (_type == 4 || _type == 6) { return 0; } // None or Altitude (Removed)
             return _renderer.getHeight(_font);
@@ -47,10 +53,24 @@ module Core {
             var changed = false;
 
             if (_type == 0) { // Battery
-                val = _dataManager.battery;
-                if (val != _lastVal) {
-                    str = val.format("%d");
-                    changed = true;
+                // Check if battery mode changed
+                if (_batteryDisplayMode != _lastBatteryMode) {
+                    _lastVal = -1.0; // Force refresh
+                    _lastBatteryMode = _batteryDisplayMode;
+                }
+                
+                if (_batteryDisplayMode == 1) { // Days mode
+                    val = _dataManager.batteryInDays.toFloat();
+                    if (val != _lastVal) {
+                        str = _dataManager.batteryInDays.format("%d") + "d";
+                        changed = true;
+                    }
+                } else { // Percentage mode (default)
+                    val = _dataManager.battery;
+                    if (val != _lastVal) {
+                        str = val.format("%d");
+                        changed = true;
+                    }
                 }
             } else if (_type == 1) { // Steps
                 val = _dataManager.steps.toFloat();

@@ -35,6 +35,7 @@ module Core {
 
     // --- System & Device ---
     public var battery as Float = 0.0f;
+    public var batteryInDays as Number = 0;
     public var isCharging as Boolean = false;
     public var notificationCount as Number = 0;
     public var alarmCount as Number = 0;
@@ -56,6 +57,8 @@ module Core {
     private var _lastSlowUpdate as Number = 0;
 
     function initialize() {
+        // Initialize battery data immediately
+        updateSystemStats();
     }
 
     static function getInstance() as DataManager {
@@ -260,11 +263,22 @@ module Core {
             battery = stats.battery;
             isCharging = stats.charging;
             
+            // Battery in days (if available - API 3.2.0+)
+            // Use reflection to check if batteryInDays exists
+            var statsDict = stats as Object;
+            if (statsDict has :batteryInDays) {
+                var bid = statsDict.batteryInDays;
+                if (bid != null) {
+                    batteryInDays = (bid as Float).toNumber();
+                }
+            }
+            
             // --- DEBUG START ---
             if (DEBUG) {
                 System.println("--- System Stats ---");
                 System.println("Battery: " + stats.battery);
                 System.println("Charging: " + stats.charging);
+                System.println("BatteryInDays: " + batteryInDays);
                 if (stats has :solarIntensity && stats.solarIntensity != null) { System.println("Solar: " + stats.solarIntensity); }
             }
             // --- DEBUG END ---

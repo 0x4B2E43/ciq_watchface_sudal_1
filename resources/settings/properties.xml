@@ -5,33 +5,21 @@
     <property id="DotShape" type="number">1</property>
     <property id="DateFormat" type="number">0</property>
     <property id="DataFieldTopLeft" type="number">3</property>
-    <property id="DataFieldTopCenter" type="number">1</property>
     <property id="DataFieldTopRight" type="number">2</property>
-    <property id="DataFieldBottomLeft" type="number">11</property>
-    <property id="DataFieldBottomCenter" type="number">12</property>
-    <property id="DataFieldBottomRight" type="number">7</property>
 
     <!-- Icon Colors (-1: Default/Foreground) -->
     <property id="IconColorTopLeft" type="number">-1</property>
-    <property id="IconColorTopCenter" type="number">-1</property>
     <property id="IconColorTopRight" type="number">-1</property>
-    <property id="IconColorBottomLeft" type="number">-1</property>
-    <property id="IconColorBottomCenter" type="number">-1</property>
-    <property id="IconColorBottomRight" type="number">-1</property>
 
     <!-- Night Mode Settings -->
     <property id="NightStartHour" type="number">22</property>
     <property id="NightEndHour" type="number">7</property>
     
     <property id="DataFieldTopLeftNight" type="number">-1</property>
-    <property id="DataFieldTopCenterNight" type="number">-1</property>
     <property id="DataFieldTopRightNight" type="number">-1</property>
-    <property id="DataFieldBottomLeftNight" type="number">-1</property>
-    <property id="DataFieldBottomCenterNight" type="number">-1</property>
-    <property id="DataFieldBottomRightNight" type="number">-1</property>
 
-    <property id="ShowBatteryBar" type="boolean">true</property>
     <property id="ShowSeconds" type="boolean">true</property>
-    <property id="RightBarData" type="number">1</property>
+    <property id="BottomBarData" type="number">0</property>
+    <property id="BatteryDisplayMode" type="number">0</property>
     <property id="DebugGoalReached" type="boolean">false</property>
 </properties>

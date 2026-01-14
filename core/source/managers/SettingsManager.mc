@@ -16,24 +16,16 @@ module Core {
     public var foregroundColor as Number = 0xFFFFFF;
     public var backgroundColor as Number = 0x000000;
     public var dotShape as Number = 1; // 0: Circle, 1: Square
-    public var showBatteryBar as Boolean = true;
     public var showSeconds as Boolean = true;
-    public var rightBarData as Number = 1; // 0: None, 1: Steps, 2: Floors, 3: Battery
+    public var bottomBarData as Number = 0; // 0: Battery, 1: Steps, 2: Floors, 3: Calories, 4: Active Min
     public var dateFormat as Number = 0; // 0: DD MMM YYYY, 1: MMM DD YYYY, 2: YYYY MMM DD
+    public var batteryDisplayMode as Number = 0; // 0: Percentage, 1: Days
     public var dataFieldTopLeft as Number = 0; // Default Battery
-    public var dataFieldTopCenter as Number = 1; // Default Steps
     public var dataFieldTopRight as Number = 2; // Default Calories
-    public var dataFieldBottomLeft as Number = 11; // Default Stress
-    public var dataFieldBottomCenter as Number = 12; // Default Floors
-    public var dataFieldBottomRight as Number = 7; // Default Pulse Ox
     
     // Icon Colors (Default -1: Use Foreground Color)
     public var iconColorTopLeft as Number = -1;
-    public var iconColorTopCenter as Number = -1;
     public var iconColorTopRight as Number = -1;
-    public var iconColorBottomLeft as Number = -1;
-    public var iconColorBottomCenter as Number = -1;
-    public var iconColorBottomRight as Number = -1;
     
     // Night Mode
     public var nightStartHour as Number = 22;
@@ -41,11 +33,7 @@ module Core {
     
     // Night Data Fields (Default -1: Same as Day)
     public var dataFieldTopLeftNight as Number = -1;
-    public var dataFieldTopCenterNight as Number = -1;
     public var dataFieldTopRightNight as Number = -1;
-    public var dataFieldBottomLeftNight as Number = -1;
-    public var dataFieldBottomCenterNight as Number = -1;
-    public var dataFieldBottomRightNight as Number = -1;
     
     // Premium Status (Simulated)
     public var isPremium as Boolean = true;
@@ -87,14 +75,11 @@ module Core {
             val = Application.Properties.getValue("DotShape");
             if (dotShape != val) { dotShape = val; changed = true; }
 
-            val = Application.Properties.getValue("ShowBatteryBar");
-            if (val != null && showBatteryBar != val) { showBatteryBar = val; changed = true; }
-
             val = Application.Properties.getValue("ShowSeconds");
             if (val != null && showSeconds != val) { showSeconds = val; changed = true; }
 
-            val = Application.Properties.getValue("RightBarData");
-            if (val != null && rightBarData != val) { rightBarData = val; changed = true; }
+            val = Application.Properties.getValue("BottomBarData");
+            if (val != null && bottomBarData != val) { bottomBarData = val; changed = true; }
 
             val = Application.Properties.getValue("DebugGoalReached");
             if (val != null && debugGoalReached != val) { debugGoalReached = val; changed = true; }
@@ -102,43 +87,22 @@ module Core {
             val = Application.Properties.getValue("DateFormat");
             if (dateFormat != val) { dateFormat = val; changed = true; }
 
+            val = Application.Properties.getValue("BatteryDisplayMode");
+            if (val != null && batteryDisplayMode != val) { batteryDisplayMode = val; changed = true; }
+
             val = Application.Properties.getValue("DataFieldTopLeft");
             if (dataFieldTopLeft != val) { dataFieldTopLeft = val; changed = true; }
 
-            val = Application.Properties.getValue("DataFieldTopCenter");
-            if (dataFieldTopCenter != val) { dataFieldTopCenter = val; changed = true; }
-
             val = Application.Properties.getValue("DataFieldTopRight");
             if (dataFieldTopRight != val) { dataFieldTopRight = val; changed = true; }
-
-            val = Application.Properties.getValue("DataFieldBottomLeft");
-            if (dataFieldBottomLeft != val) { dataFieldBottomLeft = val; changed = true; }
-
-            val = Application.Properties.getValue("DataFieldBottomCenter");
-            if (dataFieldBottomCenter != val) { dataFieldBottomCenter = val; changed = true; }
-
-            val = Application.Properties.getValue("DataFieldBottomRight");
-            if (dataFieldBottomRight != val) { dataFieldBottomRight = val; changed = true; }
 
             // Icon Colors
             val = Application.Properties.getValue("IconColorTopLeft");
             if (val != null && iconColorTopLeft != val) { iconColorTopLeft = val; changed = true; }
             
-            val = Application.Properties.getValue("IconColorTopCenter");
-            if (val != null && iconColorTopCenter != val) { iconColorTopCenter = val; changed = true; }
-            
             val = Application.Properties.getValue("IconColorTopRight");
             if (val != null && iconColorTopRight != val) { iconColorTopRight = val; changed = true; }
             
-            val = Application.Properties.getValue("IconColorBottomLeft");
-            if (val != null && iconColorBottomLeft != val) { iconColorBottomLeft = val; changed = true; }
-            
-            val = Application.Properties.getValue("IconColorBottomCenter");
-            if (val != null && iconColorBottomCenter != val) { iconColorBottomCenter = val; changed = true; }
-            
-            val = Application.Properties.getValue("IconColorBottomRight");
-            if (val != null && iconColorBottomRight != val) { iconColorBottomRight = val; changed = true; }
-
             // Night Mode
             val = Application.Properties.getValue("NightStartHour");
             if (nightStartHour != val) { nightStartHour = val; changed = true; }
@@ -149,20 +113,8 @@ module Core {
             val = Application.Properties.getValue("DataFieldTopLeftNight");
             if (dataFieldTopLeftNight != val) { dataFieldTopLeftNight = val; changed = true; }
 
-            val = Application.Properties.getValue("DataFieldTopCenterNight");
-            if (dataFieldTopCenterNight != val) { dataFieldTopCenterNight = val; changed = true; }
-
             val = Application.Properties.getValue("DataFieldTopRightNight");
             if (dataFieldTopRightNight != val) { dataFieldTopRightNight = val; changed = true; }
-
-            val = Application.Properties.getValue("DataFieldBottomLeftNight");
-            if (dataFieldBottomLeftNight != val) { dataFieldBottomLeftNight = val; changed = true; }
-
-            val = Application.Properties.getValue("DataFieldBottomCenterNight");
-            if (dataFieldBottomCenterNight != val) { dataFieldBottomCenterNight = val; changed = true; }
-
-            val = Application.Properties.getValue("DataFieldBottomRightNight");
-            if (dataFieldBottomRightNight != val) { dataFieldBottomRightNight = val; changed = true; }
         } catch (e) {
             // Fallback defaults
         }
@@ -183,17 +135,13 @@ module Core {
     }
 
     // Helper to determine which data field to show
-    // position: 0=TL, 1=TC, 2=TR, 3=BL, 4=BC, 5=BR
+    // position: 0=TL, 2=TR
     function getDataFieldType(position as Number, isNight as Boolean) as Number {
         var dayType = 4; // Default None
         var nightType = -1; // Default Same as Day
 
         if (position == 0) { dayType = dataFieldTopLeft; nightType = dataFieldTopLeftNight; }
-        else if (position == 1) { dayType = dataFieldTopCenter; nightType = dataFieldTopCenterNight; }
         else if (position == 2) { dayType = dataFieldTopRight; nightType = dataFieldTopRightNight; }
-        else if (position == 3) { dayType = dataFieldBottomLeft; nightType = dataFieldBottomLeftNight; }
-        else if (position == 4) { dayType = dataFieldBottomCenter; nightType = dataFieldBottomCenterNight; }
-        else if (position == 5) { dayType = dataFieldBottomRight; nightType = dataFieldBottomRightNight; }
 
         // Free Version: Always return Day Type
         if (!isPremium) {
