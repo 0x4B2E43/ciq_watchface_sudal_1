@@ -145,11 +145,7 @@ class DataFieldsMenu extends WatchUi.Menu2 {
         var settings = Core.SettingsManager.getInstance();
         
         addItem(new WatchUi.MenuItem("Top Left", getLabel(settings.dataFieldTopLeft), "DataFieldTopLeft", null));
-        addItem(new WatchUi.MenuItem("Top Center", getLabel(settings.dataFieldTopCenter), "DataFieldTopCenter", null));
         addItem(new WatchUi.MenuItem("Top Right", getLabel(settings.dataFieldTopRight), "DataFieldTopRight", null));
-        addItem(new WatchUi.MenuItem("Bottom Left", getLabel(settings.dataFieldBottomLeft), "DataFieldBottomLeft", null));
-        addItem(new WatchUi.MenuItem("Bottom Center", getLabel(settings.dataFieldBottomCenter), "DataFieldBottomCenter", null));
-        addItem(new WatchUi.MenuItem("Bottom Right", getLabel(settings.dataFieldBottomRight), "DataFieldBottomRight", null));
     }
     
     function getLabel(type as Number) as String {

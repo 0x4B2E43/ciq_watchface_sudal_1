@@ -58,12 +58,14 @@ def generate_font(
     # Generate Background Glyphs for XL Fonts
     if digits_key == "digits_13x13":
         # Digit Background (13x13 full grid)
-        # We use '{' as the key for the digit background
         chars["{"] = [[1] * 13 for _ in range(13)]
-
         # Colon Background (3x13 full grid)
-        # We use '|' as the key for the colon background
         chars["|"] = [[1] * 3 for _ in range(13)]
+
+    # Generate Background Glyphs for Standard Digits (Small/Large)
+    elif digits_key == "digits":
+        # Standard Digit Background (5x7 full grid)
+        chars["{"] = [[1] * 5 for _ in range(7)]
 
     # Letters (A-Z, etc.)
     if "letters" in json_data:
@@ -79,9 +81,16 @@ def generate_font(
         for idx, grid in enumerate(json_data["icons"]):
             chars[chr(ICON_START_CODE + idx)] = grid
 
-    # Space (Hardcoded 3-column width, empty grid)
+    # Space
+    # If using standard digits (5x7), make space 5 cols to match digit width.
+    # If using XL digits (13x13), make space 13 cols to match.
     space_rows = 7
-    space_cols = 3
+    space_cols = 5
+
+    if digits_key == "digits_13x13":
+        space_rows = 13
+        space_cols = 13
+
     chars[" "] = [[0] * space_cols for _ in range(space_rows)]
 
     # 2. Calculate dimensions
@@ -212,7 +221,7 @@ def main():
             "font_small_circle",
             dot_size=2,
             dot_spacing=1,
-            char_spacing=1,
+            char_spacing=2,
             shape="circle",
         )
         generate_font(
@@ -220,7 +229,7 @@ def main():
             "font_small_square",
             dot_size=2,
             dot_spacing=1,
-            char_spacing=1,
+            char_spacing=2,
             shape="square",
         )
 
