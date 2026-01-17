@@ -62,7 +62,7 @@ module Core {
                 if (_batteryDisplayMode == 1) { // Days mode
                     val = _dataManager.batteryInDays.toFloat();
                     if (val != _lastVal) {
-                        str = _dataManager.batteryInDays.format("%d") + "d";
+                        str = _dataManager.batteryInDays.format("%d"); // 只取數字
                         changed = true;
                     }
                 } else { // Percentage mode (default)
@@ -206,7 +206,16 @@ module Core {
             // But wait, drawIconWithColor might change the color.
             // We should ensure text color is correct.
             // The renderer usually sets the color at the start of drawText.
-            _renderer.drawText(dc, startX + iconWidth + gap, textY, _cachedStr, _font);
+            if (_type == 0 && _batteryDisplayMode == 1) {
+                // Battery days mode: draw number then 'd' with Orbitron_az font
+                var fontNum = _renderer.getFont(_font); // 取得數字字型
+                var fontAZ = _renderer.getFontAZ(); // 取得 Orbitron_az 字型
+                _renderer.drawText(dc, startX + iconWidth + gap, textY, str, fontNum);
+                var numWidth = _renderer.getTextWidth(str, fontNum);
+                _renderer.drawText(dc, startX + iconWidth + gap + numWidth, textY, "d", fontAZ);
+            } else {
+                _renderer.drawText(dc, startX + iconWidth + gap, textY, _cachedStr, _font);
+            }
         }
     }
 }

@@ -4,6 +4,11 @@ import Toybox.Lang;
 module Core {
     // Abstract Base Class for Renderers
     class BaseRenderer {
+            // Abstract method: getFont
+            function getFont(size as Symbol);
+
+            // Abstract method: getFontAZ
+            function getFontAZ();
         
         function initialize() {
         }

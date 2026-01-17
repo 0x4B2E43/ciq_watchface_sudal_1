@@ -321,13 +321,13 @@ module Core {
     function getFormattedValue(dataType as Number, batteryMode as Number) as String {
         if (dataType == 0) {
             if (batteryMode == 1) {
-                return batteryInDays.format("%d") + "d";
+                return batteryInDays.format("%03d") + "d";
             }
-            return battery.format("%d");
+            return battery.format("%03d");
         }
-        else if (dataType == 1) { return steps.format("%d"); }
-        else if (dataType == 2) { return calories.format("%d"); }
-        else if (dataType == 3) { return heartRate.format("%d"); }
+        else if (dataType == 1) { return steps.format("%03d"); }
+        else if (dataType == 2) { return calories.format("%03d"); }
+        else if (dataType == 3) { return heartRate.format("%03d"); }
         else if (dataType == 4) { return ""; } // None
         else if (dataType == 5) { 
             if (pressure != null) { 

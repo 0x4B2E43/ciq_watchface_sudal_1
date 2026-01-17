@@ -21,10 +21,14 @@ module Core {
     public var dateFormat as Number = 0; // 0: DD MMM YYYY, 1: MMM DD YYYY, 2: YYYY MMM DD
     public var batteryDisplayMode as Number = 0; // 0: Percentage, 1: Days
     public var dataFieldTopLeft as Number = 0; // Default Battery
+    public var dataFieldTopMidLeft as Number = 1; // Default Steps
+    public var dataFieldTopMidRight as Number = 3; // Default Floors
     public var dataFieldTopRight as Number = 2; // Default Calories
     
     // Icon Colors (Default -1: Use Foreground Color)
     public var iconColorTopLeft as Number = -1;
+    public var iconColorTopMidLeft as Number = -1;
+    public var iconColorTopMidRight as Number = -1;
     public var iconColorTopRight as Number = -1;
     
     // Night Mode
@@ -86,14 +90,20 @@ module Core {
 
             val = Application.Properties.getValue("DataFieldTopLeft");
             if (dataFieldTopLeft != val) { dataFieldTopLeft = val; changed = true; }
-
+            val = Application.Properties.getValue("DataFieldTopMidLeft");
+            if (dataFieldTopMidLeft != val) { dataFieldTopMidLeft = val; changed = true; }
+            val = Application.Properties.getValue("DataFieldTopMidRight");
+            if (dataFieldTopMidRight != val) { dataFieldTopMidRight = val; changed = true; }
             val = Application.Properties.getValue("DataFieldTopRight");
             if (dataFieldTopRight != val) { dataFieldTopRight = val; changed = true; }
 
             // Icon Colors
             val = Application.Properties.getValue("IconColorTopLeft");
             if (val != null && iconColorTopLeft != val) { iconColorTopLeft = val; changed = true; }
-            
+            val = Application.Properties.getValue("IconColorTopMidLeft");
+            if (val != null && iconColorTopMidLeft != val) { iconColorTopMidLeft = val; changed = true; }
+            val = Application.Properties.getValue("IconColorTopMidRight");
+            if (val != null && iconColorTopMidRight != val) { iconColorTopMidRight = val; changed = true; }
             val = Application.Properties.getValue("IconColorTopRight");
             if (val != null && iconColorTopRight != val) { iconColorTopRight = val; changed = true; }
             
@@ -151,7 +161,9 @@ module Core {
     // Returns the color value, or -1 if should use default foreground color
     function getIconColor(position as Number) as Number {
         if (position == 0) { return iconColorTopLeft; }
+        else if (position == 1) { return iconColorTopMidLeft; }
         else if (position == 2) { return iconColorTopRight; }
+        else if (position == 3) { return iconColorTopMidRight; }
         return -1;
     }
 
@@ -161,8 +173,10 @@ module Core {
         var dayType = 4; // Default None
         var nightType = -1; // Default Same as Day
 
-        if (position == 0) { dayType = dataFieldTopLeft; nightType = dataFieldTopLeftNight; }
-        else if (position == 2) { dayType = dataFieldTopRight; nightType = dataFieldTopRightNight; }
+        if (position == 0) { dayType = dataFieldTopLeft; }
+        else if (position == 1) { dayType = dataFieldTopMidLeft; }
+        else if (position == 2) { dayType = dataFieldTopRight; }
+        else if (position == 3) { dayType = dataFieldTopMidRight; }
 
         // Free Version: Always return Day Type
         if (!isPremium) {
@@ -170,6 +184,7 @@ module Core {
         }
 
         // Paid Version: Check Night Mode
+        // (Night mode support for new fields can be added as needed)
         if (isNight) {
             if (nightType == -1) { return dayType; } // Same as Day
             return nightType; // Override

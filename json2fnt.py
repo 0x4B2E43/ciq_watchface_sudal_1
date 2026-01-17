@@ -70,7 +70,18 @@ def generate_font(
     # Letters (A-Z, etc.)
     if "letters" in json_data:
         for char, grid in json_data["letters"].items():
-            chars[char] = grid
+            # Filter letter patterns by digits_key and grid size
+            if digits_key == "digits_13x13":
+                # Only add 13x13 letter patterns
+                if len(grid) == 13 and all(len(row) == 13 for row in grid):
+                    chars[char] = grid
+            elif digits_key == "digits":
+                # Only add 5x7 letter patterns
+                if len(grid) == 7 and all(len(row) == 5 for row in grid):
+                    chars[char] = grid
+            else:
+                # For other cases, keep original logic
+                chars[char] = grid
 
     # Colon
     if "colon" in json_data and ":" not in chars:
@@ -79,7 +90,16 @@ def generate_font(
     # Icons (Mapped to Private Use Area starting at 0xE000)
     if "icons" in json_data:
         for idx, grid in enumerate(json_data["icons"]):
-            chars[chr(ICON_START_CODE + idx)] = grid
+            # Only add icons with matching grid size
+            if digits_key == "digits_13x13":
+                # XL font: skip icons
+                continue
+            elif digits_key == "digits":
+                # Only add 7x7 icons for small icon font
+                if len(grid) == 7 and all(len(row) == 7 for row in grid):
+                    chars[chr(ICON_START_CODE + idx)] = grid
+            else:
+                chars[chr(ICON_START_CODE + idx)] = grid
 
     # Space
     # If using standard digits (5x7), make space 5 cols to match digit width.

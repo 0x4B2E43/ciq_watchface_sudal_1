@@ -26,7 +26,7 @@ class ThemeRenderer extends Core.BaseRenderer {
     private var _fontSmallCircle;
     private var _fontSmallSquare;
     private var _fontAZ;
-    
+
     private var _shape as Number = 1; // 0: Circle, 1: Square
 
     function initialize() {
@@ -64,6 +64,8 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Default to Large
         return (_shape == 1) ? _fontLargeSquare : _fontLargeCircle;
     }
+
+    // ...existing code...
 
     // --- Helper to apply size ---
     private function applySize(size as Symbol) as Void {
@@ -295,13 +297,21 @@ class ThemeRenderer extends Core.BaseRenderer {
         
         var dataType1 = settings.getDataFieldType(0, isNight);
         var dataType2 = settings.getDataFieldType(2, isNight);
+        var dataTypeMidL = settings.getDataFieldType(1, isNight);
+        var dataTypeMidR = settings.getDataFieldType(3, isNight);
         var iconColor1 = settings.getIconColor(0);
         var iconColor2 = settings.getIconColor(2);
+        var iconColorMidL = settings.getIconColor(1);
+        var iconColorMidR = settings.getIconColor(3);
 
         var dataStr1 = dataManager.getFormattedValue(dataType1, settings.batteryDisplayMode);
         var dataStr2 = dataManager.getFormattedValue(dataType2, settings.batteryDisplayMode);
+        var dataStrMidL = dataManager.getFormattedValue(dataTypeMidL, settings.batteryDisplayMode);
+        var dataStrMidR = dataManager.getFormattedValue(dataTypeMidR, settings.batteryDisplayMode);
         var iconId1 = dataType1;
         var iconId2 = dataType2;
+        var iconIdMidL = dataTypeMidL;
+        var iconIdMidR = dataTypeMidR;
 
         var smallFontHeight = getTextHeight(:small);
         var dataY = topLineY - smallFontHeight - 10;
@@ -309,36 +319,26 @@ class ThemeRenderer extends Core.BaseRenderer {
         var inactiveColor = Core.Colors.INACTIVE;
         var fontSmall = getFont(:small);
 
-        // Draw Left Data Field
-        if (!dataStr1.equals("")) {
-            var iconWidth1 = getIconWidth(iconId1, :small);
-            var dataX1 = startX;
-            
-            if (iconColor1 != -1) {
-                drawIconWithColor(dc, dataX1, dataY, iconId1, :small, iconColor1);
-            } else {
-                drawIcon(dc, dataX1, dataY, iconId1, :small);
+        // Layout: 4 fields, evenly spaced and centered in each quarter
+        var dataStrs = [dataStr1, dataStrMidL, dataStrMidR, dataStr2];
+        var iconIds = [iconId1, iconIdMidL, iconIdMidR, iconId2];
+        var iconColors = [iconColor1, iconColorMidL, iconColorMidR, iconColor2];
+        var blockWidth = mainTimeWidth / 4.0;
+        for (var i = 0; i < 4; i++) {
+            if (!dataStrs[i].equals("")) {
+                var iconWidth = getIconWidth(iconIds[i], :small);
+                var textWidth = getTextWidth(dataStrs[i], :small);
+                var totalWidth = iconWidth + iconGap + textWidth;
+                var blockCenter = (startX + blockWidth * i + blockWidth / 2).toNumber();
+                var blockX = (blockCenter - totalWidth / 2).toNumber();
+                if (iconColors[i] != -1) {
+                    drawIconWithColor(dc, blockX, dataY, iconIds[i], :small, iconColors[i]);
+                } else {
+                    drawIcon(dc, blockX, dataY, iconIds[i], :small);
+                }
+                var centerY = (dataY + (smallFontHeight / 2)).toNumber();
+                drawDigitBlock(dc, blockX + iconWidth + iconGap, centerY, dataStrs[i], fontSmall, inactiveColor, _dotMatrix._color, :small);
             }
-            
-            var centerY = dataY + (smallFontHeight / 2);
-            drawDigitBlock(dc, dataX1 + iconWidth1 + iconGap, centerY, dataStr1, fontSmall, inactiveColor, _dotMatrix._color, :small);
-        }
-        
-        // Draw Right Data Field
-        if (!dataStr2.equals("")) {
-            var iconWidth2 = getIconWidth(iconId2, :small);
-            var textWidth2 = getTextWidth(dataStr2, :small);
-            var width2 = iconWidth2 + iconGap + textWidth2;
-            var dataX2 = startX + mainTimeWidth - width2;
-
-            if (iconColor2 != -1) {
-                drawIconWithColor(dc, dataX2, dataY, iconId2, :small, iconColor2);
-            } else {
-                drawIcon(dc, dataX2, dataY, iconId2, :small);
-            }
-            
-            var centerY = dataY + (smallFontHeight / 2);
-            drawDigitBlock(dc, dataX2 + iconWidth2 + iconGap, centerY, dataStr2, fontSmall, inactiveColor, _dotMatrix._color, :small);
         }
     }
 

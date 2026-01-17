@@ -639,4 +639,41 @@ class DotMatrix {
         }
         return cols * unit;
     }
+
+    // Draw a digit grid with background dots (inactive) and foreground dots (active)
+    function drawDigitWithBackground(dc as Dc, x as Number, y as Number, grid as Array<Array<Number>>, dotSize as Number, dotSpacing as Number, activeColor as Number, inactiveColor as Number, shape as Number) as Void {
+        var rows = grid.size();
+        var cols = grid[0].size();
+        var unit = dotSize + dotSpacing;
+        // Draw background dots (inactive)
+        for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+                var x0 = x + c * unit;
+                var y0 = y + r * unit;
+                if (shape == 1) {
+                    dc.setColor(inactiveColor, Graphics.COLOR_TRANSPARENT);
+                    dc.fillRectangle(x0, y0, dotSize, dotSize);
+                } else {
+                    dc.setColor(inactiveColor, Graphics.COLOR_TRANSPARENT);
+                    dc.fillCircle(x0 + dotSize/2, y0 + dotSize/2, dotSize/2);
+                }
+            }
+        }
+        // Draw foreground dots (active)
+        for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+                if (grid[r][c] == 1) {
+                    var x0 = x + c * unit;
+                    var y0 = y + r * unit;
+                    if (shape == 1) {
+                        dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
+                        dc.fillRectangle(x0, y0, dotSize, dotSize);
+                    } else {
+                        dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
+                        dc.fillCircle(x0 + dotSize/2, y0 + dotSize/2, dotSize/2);
+                    }
+                }
+            }
+        }
+    }
 }
