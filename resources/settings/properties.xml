@@ -5,10 +5,14 @@
     <property id="DotShape" type="number">1</property>
     <property id="DateFormat" type="number">0</property>
     <property id="DataFieldTopLeft" type="number">3</property>
+    <property id="DataFieldTopMidLeft" type="number">1</property>
+    <property id="DataFieldTopMidRight" type="number">3</property>
     <property id="DataFieldTopRight" type="number">2</property>
 
     <!-- Icon Colors (-1: Default/Foreground) -->
     <property id="IconColorTopLeft" type="number">-1</property>
+    <property id="IconColorTopMidLeft" type="number">-1</property>
+    <property id="IconColorTopMidRight" type="number">-1</property>
     <property id="IconColorTopRight" type="number">-1</property>
 
     <!-- Night Mode Settings -->
@@ -16,6 +20,8 @@
     <property id="NightEndHour" type="number">7</property>
     
     <property id="DataFieldTopLeftNight" type="number">-1</property>
+    <property id="DataFieldTopMidLeftNight" type="number">-1</property>
+    <property id="DataFieldTopMidRightNight" type="number">-1</property>
     <property id="DataFieldTopRightNight" type="number">-1</property>
 
     <property id="SecondaryDisplay" type="number">0</property>

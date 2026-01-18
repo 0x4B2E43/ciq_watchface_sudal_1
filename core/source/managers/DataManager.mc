@@ -20,6 +20,11 @@ module Core {
     public var floorsClimbed as Number = 0;
     public var activeMinutesDay as Number = 0;
     
+    // --- Goals ---
+    public var stepGoal as Number = 1; // Avoid divide by zero
+    public var floorsClimbedGoal as Number = 1;
+    public var activeMinutesWeekGoal as Number = 1;
+    
     // --- Advanced Health ---
     public var pulseOx as Number = 0;
     public var bodyBattery as Number = 0;
@@ -230,6 +235,11 @@ module Core {
         if (info has :distance && info.distance != null) { distance = info.distance / 100.0f; } // cm to meters
         if (info has :floorsClimbed && info.floorsClimbed != null) { floorsClimbed = info.floorsClimbed; }
         if (info has :activeMinutesDay && info.activeMinutesDay != null) { activeMinutesDay = info.activeMinutesDay.total; }
+        
+        // Goals
+        if (info has :stepGoal && info.stepGoal != null) { stepGoal = info.stepGoal; }
+        if (info has :floorsClimbedGoal && info.floorsClimbedGoal != null) { floorsClimbedGoal = info.floorsClimbedGoal; }
+        if (info has :activeMinutesWeekGoal && info.activeMinutesWeekGoal != null) { activeMinutesWeekGoal = info.activeMinutesWeekGoal; }
     }
 
     // Helper to get Weather (Temperature, Humidity, Wind)
@@ -328,7 +338,7 @@ module Core {
         else if (dataType == 1) { return steps.format("%03d"); }
         else if (dataType == 2) { return calories.format("%03d"); }
         else if (dataType == 3) { return heartRate.format("%03d"); }
-        else if (dataType == 4) { return ""; } // None
+        else if (dataType == 4) { return activeMinutesDay.format("%d"); }
         else if (dataType == 5) { 
             if (pressure != null) { 
                 return (pressure / 100).format("%d"); 

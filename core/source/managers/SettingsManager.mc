@@ -37,6 +37,8 @@ module Core {
     
     // Night Data Fields (Default -1: Same as Day)
     public var dataFieldTopLeftNight as Number = -1;
+    public var dataFieldTopMidLeftNight as Number = -1;
+    public var dataFieldTopMidRightNight as Number = -1;
     public var dataFieldTopRightNight as Number = -1;
     
     // Premium Status (Simulated)
@@ -117,6 +119,12 @@ module Core {
             val = Application.Properties.getValue("DataFieldTopLeftNight");
             if (dataFieldTopLeftNight != val) { dataFieldTopLeftNight = val; changed = true; }
 
+            val = Application.Properties.getValue("DataFieldTopMidLeftNight");
+            if (dataFieldTopMidLeftNight != val) { dataFieldTopMidLeftNight = val; changed = true; }
+
+            val = Application.Properties.getValue("DataFieldTopMidRightNight");
+            if (dataFieldTopMidRightNight != val) { dataFieldTopMidRightNight = val; changed = true; }
+
             val = Application.Properties.getValue("DataFieldTopRightNight");
             if (dataFieldTopRightNight != val) { dataFieldTopRightNight = val; changed = true; }
         } catch (e) {
@@ -177,6 +185,11 @@ module Core {
         else if (position == 1) { dayType = dataFieldTopMidLeft; }
         else if (position == 2) { dayType = dataFieldTopRight; }
         else if (position == 3) { dayType = dataFieldTopMidRight; }
+        
+        if (position == 0) { nightType = dataFieldTopLeftNight; }
+        else if (position == 1) { nightType = dataFieldTopMidLeftNight; }
+        else if (position == 2) { nightType = dataFieldTopRightNight; }
+        else if (position == 3) { nightType = dataFieldTopMidRightNight; }
 
         // Free Version: Always return Day Type
         if (!isPremium) {

@@ -5,19 +5,19 @@
             "type": "monkeyc",
             "request": "launch",
             "name": "Run on FR970",
-            "device": "fr970",
+            "device": "fr970"
         },
         {
             "type": "monkeyc",
             "request": "launch",
             "name": "Run on Vivoactive 6",
-            "device": "vivoactive6",
+            "device": "vivoactive6"
         },
         {
             "type": "monkeyc",
             "request": "launch",
             "name": "Run on Venu X1",
-            "device": "venux1",
+            "device": "venux1"
         }
     ]
 }

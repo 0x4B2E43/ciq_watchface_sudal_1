@@ -12,6 +12,7 @@ class MainLayoutDrawable extends WatchUi.Drawable {
 
     private var _renderer as ThemeRenderer?;
     private var _settings as Core.SettingsManager?;
+    private var _dataManager as Core.DataManager?;
 
     // Components
     private var _timeElement as Core.TimeElement?;
@@ -31,6 +32,7 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         _renderer = new ThemeRenderer();
         
         _settings = Core.SettingsManager.getInstance();
+        _dataManager = Core.DataManager.getInstance();
 
         // Initialize Components with generic renderer
         _timeElement = new Core.TimeElement(_renderer);
@@ -177,24 +179,20 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     // getProgressValue - Get Progress (0.0 - 1.0)
     // ============================================
     private function getProgressValue() as Float {
+        if (_dataManager == null) { return 0.0; }
+        
         var dataType = (_settings != null) ? _settings.bottomBarData : 0;
         
         if (dataType == 0) {
-            return System.getSystemStats().battery / 100.0;
-        }
-        
-        var info = ActivityMonitor.getInfo();
-        if (dataType == 1 && info has :steps && info has :stepGoal && info.stepGoal > 0) {
-            return info.steps.toFloat() / info.stepGoal;
-        } else if (dataType == 2 && info has :floorsClimbed && info has :floorsClimbedGoal && info.floorsClimbedGoal > 0) {
-            return info.floorsClimbed.toFloat() / info.floorsClimbedGoal;
-        } else if (dataType == 3 && info has :calories) {
-            return info.calories.toFloat() / 3000.0;
-        } else if (dataType == 4 && info has :activeMinutesWeek && info has :activeMinutesWeekGoal && info.activeMinutesWeekGoal > 0) {
-            var actMin = info.activeMinutesWeek;
-            if (actMin != null && actMin instanceof ActivityMonitor.ActiveMinutes) {
-                return actMin.total.toFloat() / info.activeMinutesWeekGoal;
-            }
+            return _dataManager.battery / 100.0;
+        } else if (dataType == 1) { // Steps
+            return _dataManager.steps.toFloat() / _dataManager.stepGoal;
+        } else if (dataType == 2) { // Floors
+            return _dataManager.floorsClimbed.toFloat() / _dataManager.floorsClimbedGoal;
+        } else if (dataType == 3) { // Calories
+            return _dataManager.calories.toFloat() / 3000.0;
+        } else if (dataType == 4) { // Active Minutes
+            return _dataManager.activeMinutesDay.toFloat() / _dataManager.activeMinutesWeekGoal;
         }
         return 0.0;
     }
@@ -228,23 +226,10 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     // getProgressValueString - Get Formatted Value
     // ============================================
     private function getProgressValueString(dataType as Number) as String {
-        if (dataType == 0) {
-            if (_settings != null && _settings.batteryDisplayMode == 1) {
-                return Core.DataManager.getInstance().batteryInDays.format("%d") + "d";
-            }
-            return System.getSystemStats().battery.format("%d");
-        }
+        if (_dataManager == null) { return ""; }
+        var batteryMode = 0;
+        if (_settings != null) { batteryMode = _settings.batteryDisplayMode; }
         
-        var info = ActivityMonitor.getInfo();
-        if (dataType == 1 && info has :steps && info.steps != null) {
-            return info.steps.format("%d");
-        } else if (dataType == 2 && info has :floorsClimbed && info.floorsClimbed != null) {
-            return info.floorsClimbed.format("%d");
-        } else if (dataType == 3 && info has :calories && info.calories != null) {
-            return info.calories.format("%d");
-        } else if (dataType == 4 && info has :activeMinutesDay && info.activeMinutesDay != null) {
-            return info.activeMinutesDay.total.format("%d");
-        }
-        return "";
+        return _dataManager.getFormattedValue(dataType, batteryMode);
     }
 }

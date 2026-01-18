@@ -365,7 +365,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Calculate X positions for alignment
         var wOneDigit = dc.getTextWidthInPixels("0", font) - spacing;
         var xH1_Right = startX + wOneDigit;
-        var xH2_Left = startX + wOneDigit + spacing;
+        var xH2_Right = startX + 2 * wOneDigit + spacing;
         var startX_Min = startX + visualWH + gap + visualWC + gap;
         var xM1_Right = startX_Min + wOneDigit;
         var xM2_Right = startX_Min + (mainTimeWidth - visualWH - gap - visualWC - gap - visualWH + visualWH);
@@ -376,8 +376,8 @@ class ThemeRenderer extends Core.BaseRenderer {
         // 1. Month (Above H1, Right Aligned)
         dc.drawText(xH1_Right, headerY, _fontAZ, monthStr, Graphics.TEXT_JUSTIFY_RIGHT);
         
-        // 2. Date (Above H2, Left Aligned)
-        dc.drawText(xH2_Left, headerY, _fontAZ, "/" + dayStr, Graphics.TEXT_JUSTIFY_LEFT);
+        // 2. Date (Above H2, Right Aligned)
+        dc.drawText(xH2_Right, headerY, _fontAZ, "/" + dayStr, Graphics.TEXT_JUSTIFY_RIGHT);
         
         // 3. Day of Week (Above M1, Right Aligned)
         dc.drawText(xM1_Right, headerY, _fontAZ, dowStr, Graphics.TEXT_JUSTIFY_RIGHT);
