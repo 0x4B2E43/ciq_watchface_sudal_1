@@ -175,17 +175,53 @@ class ThemeRenderer extends Core.BaseRenderer {
             // XL Font: 13x13 dots, 4px size, 2px spacing -> 6px unit.
             // Width = 13 * 6 = 78 per char.
             // Spacing = 10.
-            // Width = Count * (Width + Spacing)
             return text.length() * (78 + 10);
         }
-        // Use DotMatrix logic for width calculation as it matches our font generation logic
-        applySize(size);
-        return _dotMatrix.getTextWidth(text);
+        
+        // Manual Calculation (Replaces DotMatrix.getTextWidth)
+        var dotSize = getDotSize(size);
+        var spacing = getSpacing(size);
+        var unit = dotSize + spacing;
+        var padding = dotSize; 
+        var defaultCharWidth = 5 * unit;
+        
+        var width = 0;
+        var chars = text.toCharArray();
+        
+        for (var i = 0; i < chars.size(); i++) {
+            var char = chars[i];
+            if (char == ' ') {
+                width += 3 * unit;
+            } else if (char == 'k') {
+                width += 4 * unit;
+            } else if (char == '1') {
+                width += 3 * unit;
+            } else if (char == ':') {
+                width += 2 * unit; // Colon
+            } else {
+                width += defaultCharWidth;
+            }
+            
+            if (i < chars.size() - 1) {
+                width += padding;
+            }
+        }
+        return width;
     }
 
     function getIconWidth(iconId as Number, size as Symbol) as Number {
-        applySize(size);
-        return _dotMatrix.getIconWidth(iconId);
+        var dotSize = getDotSize(size);
+        var spacing = getSpacing(size);
+        var unit = dotSize + spacing;
+        
+        // Special Case: Battery Bar Segments (Icon 13) are 3x2
+        if (iconId == 13) {
+            return 3 * unit;
+        }
+        
+        // Default Icon is 7x7
+        var cols = 7;
+        return cols * unit;
     }
 
     function getIconHeight(size as Symbol) as Number {
@@ -282,8 +318,29 @@ class ThemeRenderer extends Core.BaseRenderer {
         var headerY = (y - (fontHeight / 2)) - 10 - fontAZHeight;
         var topLineY = headerY - 4;
         
-        // 1. Draw Data Fields (Top)
-        drawTopDataFields(dc, startX, topLineY, mainTimeWidth);
+        // 4. Draw Time Digits (HH:MM) and Calculate Anchors for Data Fields
+        // We need to know exactly where H1, H2, M1, M2 start to align data fields
+        
+        // H1 Start
+        var xH1 = startX;
+        // H2 Start = xH1 + width(H1)
+        var wH1 = dc.getTextWidthInPixels(hStr.substring(0, 1), font);
+        var xH2 = xH1 + wH1;
+        
+        // M1 Start = startX + visualWH + gap + visualWC + gap
+        var xM1 = startX + visualWH + gap + visualWC + gap;
+        // M2 Start = xM1 + width(M1)
+        var wM1 = dc.getTextWidthInPixels(mStr.substring(0, 1), font);
+        var xM2 = xM1 + wM1;
+        
+        var anchors = [xH1, xH2, xM1, xM2];
+
+        // 1. Draw Data Fields (Top) - Re-ordered call to use anchors
+        // Note: moved down because we need anchors calculated from time layout
+        // But wait, TopDataFields draws ABOVE time.
+        // We can explicitly calculate anchors first, then draw top fields, then draw time.
+        
+        drawTopDataFields(dc, topLineY, anchors);
         
         // 2. Draw Top Separator Line
         dc.setColor(Core.Colors.INACTIVE, Graphics.COLOR_TRANSPARENT);
@@ -293,6 +350,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         drawHeaderInfo(dc, startX, headerY, mainTimeWidth, visualWH, visualWC, gap, spacing, font, sStr, secondaryDisplay, suffix);
         
         // 4. Draw Time Digits (HH:MM)
+        // We reuse the strings and positions
         drawTimeDigits(dc, startX, y, hStr, mStr, font, visualWH, visualWC, gap, size);
         
         // 5. Draw Bottom Separator Line
@@ -304,15 +362,16 @@ class ThemeRenderer extends Core.BaseRenderer {
     // ============================================
     // drawTopDataFields - Data Fields Above Time
     // ============================================
-    private function drawTopDataFields(dc as Dc, startX as Number, topLineY as Number, mainTimeWidth as Number) as Void {
+    private function drawTopDataFields(dc as Dc, topLineY as Number, anchors as Array<Number>) as Void {
         var settings = Core.SettingsManager.getInstance();
         var dataManager = Core.DataManager.getInstance();
         var isNight = settings.isNightMode();
         
-        var dataType1 = settings.getDataFieldType(0, isNight);
-        var dataType2 = settings.getDataFieldType(2, isNight);
-        var dataTypeMidL = settings.getDataFieldType(1, isNight);
-        var dataTypeMidR = settings.getDataFieldType(3, isNight);
+        var dataType1 = settings.getDataFieldType(0, isNight); // TL
+        var dataType2 = settings.getDataFieldType(2, isNight); // TR
+        var dataTypeMidL = settings.getDataFieldType(1, isNight); // MidL
+        var dataTypeMidR = settings.getDataFieldType(3, isNight); // MidR
+        
         var iconColor1 = settings.getIconColor(0);
         var iconColor2 = settings.getIconColor(2);
         var iconColorMidL = settings.getIconColor(1);
@@ -322,6 +381,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         var dataStr2 = dataManager.getFormattedValue(dataType2, settings.batteryDisplayMode);
         var dataStrMidL = dataManager.getFormattedValue(dataTypeMidL, settings.batteryDisplayMode);
         var dataStrMidR = dataManager.getFormattedValue(dataTypeMidR, settings.batteryDisplayMode);
+        
         var iconId1 = dataType1;
         var iconId2 = dataType2;
         var iconIdMidL = dataTypeMidL;
@@ -329,27 +389,31 @@ class ThemeRenderer extends Core.BaseRenderer {
 
         var smallFontHeight = getTextHeight(:small);
         var dataY = topLineY - smallFontHeight - 10;
-        var iconGap = 3;
+        var iconGap = 2; // Reduced gap for tighter fit
         var inactiveColor = Core.Colors.INACTIVE;
         var fontSmall = getFont(:small);
 
-        // Layout: 4 fields, evenly spaced and centered in each quarter
+        // Map data to anchors: [TL, MidL, MidR, TR] -> [H1, H2, M1, M2]
         var dataStrs = [dataStr1, dataStrMidL, dataStrMidR, dataStr2];
         var iconIds = [iconId1, iconIdMidL, iconIdMidR, iconId2];
         var iconColors = [iconColor1, iconColorMidL, iconColorMidR, iconColor2];
-        var blockWidth = mainTimeWidth / 4.0;
+        
         for (var i = 0; i < 4; i++) {
+            if (i >= anchors.size()) { break; }
+            var anchorX = anchors[i];
+            
             if (!dataStrs[i].equals("")) {
                 var iconWidth = getIconWidth(iconIds[i], :small);
-                var textWidth = getTextWidth(dataStrs[i], :small);
-                var totalWidth = iconWidth + iconGap + textWidth;
-                var blockCenter = (startX + blockWidth * i + blockWidth / 2).toNumber();
-                var blockX = (blockCenter - totalWidth / 2).toNumber();
+                
+                // Align Left: Icon starts at anchorX
+                var blockX = anchorX;
+                
                 if (iconColors[i] != -1) {
                     drawIconWithColor(dc, blockX, dataY, iconIds[i], :small, iconColors[i]);
                 } else {
                     drawIcon(dc, blockX, dataY, iconIds[i], :small);
                 }
+                
                 var centerY = (dataY + (smallFontHeight / 2)).toNumber();
                 drawDigitBlock(dc, blockX + iconWidth + iconGap, centerY, dataStrs[i], fontSmall, inactiveColor, _dotMatrix._color, :small);
             }
@@ -570,8 +634,30 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
 
     function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {
-        applySize(size);
-        _dotMatrix.drawDashedLine(dc, x, y, width);
+        // Replicate drawDashedLine logic without DotMatrix
+        var dotSize = getDotSize(size);
+        var spacing = getSpacing(size);
+        var activeColor = _dotMatrix._color; // Still using color from DotMatrix for now, or use set color
+        
+        var dashWidth = dotSize * 2;
+        var gap = dotSize + spacing;
+        var step = dashWidth + gap;
+        var currentX = x;
+        
+        dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
+        
+        while (currentX < x + width) {
+             if (_shape == 1) {
+                // Square: One long rectangle
+                dc.fillRectangle(currentX, y, dashWidth, dotSize);
+            } else {
+                // Circle: Two circles touching
+                var r = dotSize / 2;
+                dc.fillCircle(currentX + r, y + r, r);
+                dc.fillCircle(currentX + r + dotSize, y + r, r);
+            }
+            currentX += step;
+        }
     }
 
     function drawBatteryBar(dc as Dc, x as Number, y as Number, width as Number, battery as Float, size as Symbol, color as Number, alignRight as Boolean) as Void {
@@ -634,12 +720,13 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
 
     function getIconRightPadding(iconId as Number, size as Symbol) as Number {
-        applySize(size);
-        return _dotMatrix.getIconRightPadding(iconId);
+        // Deprecated: return 0. 
+        // With fonts, we rely on natural spacing or fixed gaps.
+        return 0;
     }
 
     function getTextLeftPadding(text as String, size as Symbol) as Number {
-        applySize(size);
-        return _dotMatrix.getTextLeftPadding(text);
+        // Deprecated: return 0.
+        return 0;
     }
 }

@@ -1,0 +1,78 @@
+From 602d0bb3752eeefa0de42090a6deaa24d4bdc063 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 17 Jan 2026 06:09:33 +0000
+Subject: [PATCH] Fix night data field settings
+
+---
+ core/source/managers/SettingsManager.mc | 13 +++++++++++++
+ resources/settings/properties.xml       |  6 ++++++
+ 2 files changed, 19 insertions(+)
+
+diff --git a/core/source/managers/SettingsManager.mc b/core/source/managers/SettingsManager.mc
+index 48e78f1..10d71a5 100644
+--- a/core/source/managers/SettingsManager.mc
++++ b/core/source/managers/SettingsManager.mc
+@@ -37,6 +37,8 @@ module Core {
+     
+     // Night Data Fields (Default -1: Same as Day)
+     public var dataFieldTopLeftNight as Number = -1;
++    public var dataFieldTopMidLeftNight as Number = -1;
++    public var dataFieldTopMidRightNight as Number = -1;
+     public var dataFieldTopRightNight as Number = -1;
+     
+     // Premium Status (Simulated)
+@@ -117,6 +119,12 @@ module Core {
+             val = Application.Properties.getValue("DataFieldTopLeftNight");
+             if (dataFieldTopLeftNight != val) { dataFieldTopLeftNight = val; changed = true; }
+ 
++            val = Application.Properties.getValue("DataFieldTopMidLeftNight");
++            if (dataFieldTopMidLeftNight != val) { dataFieldTopMidLeftNight = val; changed = true; }
++
++            val = Application.Properties.getValue("DataFieldTopMidRightNight");
++            if (dataFieldTopMidRightNight != val) { dataFieldTopMidRightNight = val; changed = true; }
++
+             val = Application.Properties.getValue("DataFieldTopRightNight");
+             if (dataFieldTopRightNight != val) { dataFieldTopRightNight = val; changed = true; }
+         } catch (e) {
+@@ -177,6 +185,11 @@ module Core {
+         else if (position == 1) { dayType = dataFieldTopMidLeft; }
+         else if (position == 2) { dayType = dataFieldTopRight; }
+         else if (position == 3) { dayType = dataFieldTopMidRight; }
++       
++        if (position == 0) { nightType = dataFieldTopLeftNight; }
++        else if (position == 1) { nightType = dataFieldTopMidLeftNight; }
++        else if (position == 2) { nightType = dataFieldTopRightNight; }
++        else if (position == 3) { nightType = dataFieldTopMidRightNight; }
+ 
+         // Free Version: Always return Day Type
+         if (!isPremium) {
+diff --git a/resources/settings/properties.xml b/resources/settings/properties.xml
+index cb4c477..1b76147 100644
+--- a/resources/settings/properties.xml
++++ b/resources/settings/properties.xml
+@@ -5,10 +5,14 @@
+     <property id="DotShape" type="number">1</property>
+     <property id="DateFormat" type="number">0</property>
+     <property id="DataFieldTopLeft" type="number">3</property>
++    <property id="DataFieldTopMidLeft" type="number">1</property>
++    <property id="DataFieldTopMidRight" type="number">3</property>
+     <property id="DataFieldTopRight" type="number">2</property>
+ 
+     <!-- Icon Colors (-1: Default/Foreground) -->
+     <property id="IconColorTopLeft" type="number">-1</property>
++    <property id="IconColorTopMidLeft" type="number">-1</property>
++    <property id="IconColorTopMidRight" type="number">-1</property>
+     <property id="IconColorTopRight" type="number">-1</property>
+ 
+     <!-- Night Mode Settings -->
+@@ -16,6 +20,8 @@
+     <property id="NightEndHour" type="number">7</property>
+     
+     <property id="DataFieldTopLeftNight" type="number">-1</property>
++    <property id="DataFieldTopMidLeftNight" type="number">-1</property>
++    <property id="DataFieldTopMidRightNight" type="number">-1</property>
+     <property id="DataFieldTopRightNight" type="number">-1</property>
+ 
+     <property id="SecondaryDisplay" type="number">0</property>
+-- 
+2.43.0
