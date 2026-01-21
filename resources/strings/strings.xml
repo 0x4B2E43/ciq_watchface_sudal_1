@@ -30,6 +30,8 @@
     <string id="DateFormatYYYYMMDD">YYYY MMM DD</string>
 
     <string id="DataFieldTopLeftTitle">Top Left Data</string>
+    <string id="DataFieldTopMidLeftTitle">Mid Left Data</string>
+    <string id="DataFieldTopMidRightTitle">Mid Right Data</string>
     <string id="DataFieldTopRightTitle">Top Right Data</string>
     
     <string id="DataFieldBattery">Battery</string>

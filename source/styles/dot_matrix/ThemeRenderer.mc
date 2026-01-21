@@ -9,7 +9,9 @@ import Core;
 // This class acts as the Bridge/Adapter between the generic Components and the specific DotMatrix implementation.
 class ThemeRenderer extends Core.BaseRenderer {
 
+
     private var _dotMatrix as DotMatrix;
+    private var _dotDigit as Core.DotDigit?;
 
     // Size Definitions
     // We map generic sizes (Large, Medium, Small) to specific DotMatrix configurations.
@@ -42,6 +44,8 @@ class ThemeRenderer extends Core.BaseRenderer {
         _fontSmallCircle = WatchUi.loadResource(Rez.Fonts.FontSmallCircle);
         _fontSmallSquare = WatchUi.loadResource(Rez.Fonts.FontSmallSquare);
         _fontAZ = WatchUi.loadResource(Rez.Fonts.FontAZ);
+        
+        _dotDigit = new Core.DotDigit();
     }
 
     function setColor(color as Number) as Void {
@@ -232,6 +236,16 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
 
     // ============================================
+    // Modular Digit Interface Implementation
+    // ============================================
+    function drawModularDigit(dc as Dc, x as Number, y as Number, digit as String, size as Symbol, activeColor as Number, inactiveColor as Number, flags as Number) as Void {
+        if (_dotDigit != null) {
+            var font = getFont(size);
+            _dotDigit.draw(dc, x, y, digit, font, activeColor, inactiveColor, flags);
+        }
+    }
+
+    // ============================================
     // drawTime - Main Entry Point (Refactored)
     // ============================================
     function drawTime(dc as Dc, x as Number, y as Number, hours as Number, minutes as Number, seconds as Number, secondaryDisplay as Number, suffix as String?, size as Symbol) as Void {
@@ -419,21 +433,27 @@ class ThemeRenderer extends Core.BaseRenderer {
         var currentX = x;
         
         // Determine Background Char
-        var bgChar = "{"; // Default Digit Background
         var isColon = text.equals(":");
         
         for (var i = 0; i < chars.size(); i++) {
             var charStr = chars[i].toString();
             
-            // 1. Draw Background
-            if ((size == :xl || size == :small) && !isColon) {
-                dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-                dc.drawText(currentX, y, font, bgChar, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            // 1. Draw Modular Digit (Background + Foreground)
+            // Use modular rendering for XL/Small digits (excluding colon)
+            // Note: colon passed to this function usually triggers isColon=true for the whole block
+            if ((size == :xl || size == :small) && !isColon && _dotDigit != null) {
+                // We use the generic drawModularDigit which calls _dotDigit.draw
+                // Note: drawModularDigit expects 'size' to lookup font, but here we have 'font' derived from helper?
+                // Actually drawDigitBlock is called with 'font' resolved.
+                // But drawModularDigit resolves font again.
+                // For consistency/performance reuse, we can call _dotDigit directly here since we have the font.
+               var flags = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+               _dotDigit.draw(dc, currentX, y, charStr, font, fgColor, bgColor, flags);
+            } else {
+                // 2. Standard Draw (Foreground Only) for other cases
+                dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(currentX, y, font, charStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             }
-            
-            // 2. Draw Foreground
-            dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(currentX, y, font, charStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             
             // Advance X
             // We need the width of this specific char
@@ -446,39 +466,60 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     function drawText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
         var font = getFont(size);
+        var activeColor = _dotMatrix._color;
+        var inactiveColor = Core.Colors.INACTIVE;
         
-        // Adjust Y to center vertically if needed, or match DotMatrix alignment.
-        // DotMatrix draws from top-left of the grid.
-        // dc.drawText with TEXT_JUSTIFY_LEFT draws from top-left? 
-        // No, standard is: (x, y) is the anchor.
-        // If we use TEXT_JUSTIFY_LEFT, (x,y) is the left-center or top-left depending on flags?
-        // Actually, standard dc.drawText(x, y, font, text, justification)
-        // Default alignment for Y is usually centered or top depending on the font baseline.
-        // Our custom font has ascent = height.
-        // Let's try drawing with TOP alignment if available, or just test.
-        // Usually for custom fonts, we might need to tweak Y.
-        
-        // Let's try using the font directly.
-        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
-        
-        // Note: DotMatrix.drawTextAt(x, y) draws with (x,y) as Top-Left.
-        // dc.drawText(x, y, font, text, LEFT) -> y is usually the top of the font for custom fonts?
-        // Let's verify on device. For now, we assume standard behavior.
-        dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_LEFT);
+        var chars = text.toCharArray();
+        var currentX = x;
+
+        for (var i = 0; i < chars.size(); i++) {
+            var charStr = chars[i].toString();
+            var charWidth = dc.getTextWidthInPixels(charStr, font);
+            
+            var isDigit = (charStr.toNumber() != null);
+            var flags = Graphics.TEXT_JUSTIFY_LEFT;
+
+            if (isDigit && _dotDigit != null) {
+                // Use modular drawing for digits
+                drawModularDigit(dc, currentX, y, charStr, size, activeColor, inactiveColor, flags);
+            } else {
+                // Normal draw for non-digits
+                dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(currentX, y, font, charStr, flags);
+            }
+             currentX += charWidth;
+        }
     }
     
     function drawCenteredText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
         var font = getFont(size);
+        var activeColor = _dotMatrix._color;
+        var inactiveColor = Core.Colors.INACTIVE;
         
-        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        var width = dc.getTextWidthInPixels(text, font);
+        var startX = x - (width / 2);
         
-        // DotMatrix.drawCenteredText calculates startX and startY to center the grid.
-        // dc.drawText with CENTER justification does this automatically for X.
-        // For Y, we need to be careful.
-        // DotMatrix centers it vertically based on 7 rows.
-        // dc.drawText(..., CENTER | VCENTER) is ideal.
-        
-        dc.drawText(x, y, font, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var chars = text.toCharArray();
+        var currentX = startX;
+
+        for (var i = 0; i < chars.size(); i++) {
+            var charStr = chars[i].toString();
+            var charWidth = dc.getTextWidthInPixels(charStr, font);
+            
+            var isDigit = (charStr.toNumber() != null);
+            
+            // Use LEFT | VCENTER to align each character properly on the Y-center line
+            // Note: drawCenteredText usually expects 'y' to be the center.
+            var flags = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+
+            if (isDigit && _dotDigit != null) {
+                drawModularDigit(dc, currentX, y, charStr, size, activeColor, inactiveColor, flags);
+            } else {
+                dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(currentX, y, font, charStr, flags);
+            }
+             currentX += charWidth;
+        }
     }
 
     function drawStatusDot(dc as Dc, x as Number, y as Number, size as Symbol, color as Number) as Void {

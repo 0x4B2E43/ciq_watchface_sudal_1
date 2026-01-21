@@ -5,17 +5,17 @@ import Toybox.Lang;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Math;
-import Toybox.ActivityMonitor;
+import Toybox.Math;
 import Core;
 
 class MainLayoutDrawable extends WatchUi.Drawable {
 
     private var _renderer as ThemeRenderer?;
     private var _settings as Core.SettingsManager?;
-    private var _dataManager as Core.DataManager?;
 
     // Components
     private var _timeElement as Core.TimeElement?;
+    private var _progressBarElement as Core.ProgressBarElement?;
     
     // Layout Cache
     private var _centerX as Number?;
@@ -32,10 +32,10 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         _renderer = new ThemeRenderer();
         
         _settings = Core.SettingsManager.getInstance();
-        _dataManager = Core.DataManager.getInstance();
 
         // Initialize Components with generic renderer
         _timeElement = new Core.TimeElement(_renderer);
+        _progressBarElement = new Core.ProgressBarElement(_renderer);
     }
 
     function calculateLayout(dc as Dc) as Void {
@@ -68,15 +68,20 @@ class MainLayoutDrawable extends WatchUi.Drawable {
         // 2. Update Settings if needed
         if (_settings != null) {
             if (_settings.version != _lastSettingsVersion) {
-                // Settings Changed
+                // Settings Changed: properties that affect layout or heavy resources
                 if (_renderer != null) {
-                    _renderer.setColor(_settings.foregroundColor);
                     _renderer.setShape(_settings.dotShape);
                 }
                 
                 _lastSettingsVersion = _settings.version;
                 // Force layout recalculation
                 _centerX = null; 
+            }
+            
+            // Ensure Color is set correct for this frame (Reset State)
+            // Because sub-components (like ProgressBar) might change it during the previous frame
+            if (_renderer != null) {
+                _renderer.setColor(_settings.foregroundColor);
             }
         }
 
@@ -107,129 +112,10 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             }
 
             // --- 2. Ring Segment Progress Bar (Bottom) ---
-            drawProgressBar(dc, drawX, drawY);
+            if (_progressBarElement != null) {
+                _progressBarElement.draw(dc, drawX, drawY);
+            }
         }
     }
 
-    // ============================================
-    // drawProgressBar - Bottom Arc Progress Bar
-    // ============================================
-    private function drawProgressBar(dc as Dc, centerX as Number, centerY as Number) as Void {
-        var radius = (dc.getWidth() / 2) - 15;
-        var barWidth = 10;
-        var trackWidth = 4;
-        var startAngle = 240;
-        var endAngle = 300;
-        var deg2rad = Math.PI / 180.0;
-        
-        // Draw Background Track
-        var inactiveColor = Core.Colors.TRACK;
-        dc.setPenWidth(trackWidth);
-        dc.setColor(inactiveColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawArc(centerX, centerY, radius, Graphics.ARC_COUNTER_CLOCKWISE, startAngle, endAngle);
-        
-        // Track Caps
-        var trackCapR = trackWidth / 2;
-        var sRad = startAngle * deg2rad;
-        var sx = centerX + radius * Math.cos(sRad);
-        var sy = centerY - radius * Math.sin(sRad);
-        dc.fillCircle(sx, sy, trackCapR);
-        
-        var eRad = endAngle * deg2rad;
-        var ex = centerX + radius * Math.cos(eRad);
-        var ey = centerY - radius * Math.sin(eRad);
-        dc.fillCircle(ex, ey, trackCapR);
-
-        // Get Progress Value
-        var p = getProgressValue();
-        if (p > 1.0) { p = 1.0; }
-        if (p < 0.0) { p = 0.0; }
-
-        var barColor = (_settings != null) ? _settings.foregroundColor : Graphics.COLOR_GREEN;
-
-        // Draw Progress Arc
-        if (p > 0.0) {
-            var pAngleInt = Math.round(startAngle + ((endAngle - startAngle) * p)).toNumber();
-            
-            dc.setPenWidth(barWidth);
-            dc.setColor(barColor, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(centerX, centerY, radius, Graphics.ARC_COUNTER_CLOCKWISE, startAngle, pAngleInt);
-            
-            // Start Cap
-            dc.fillCircle(sx, sy, barWidth / 2);
-            
-            // End Knob
-            var pRad = pAngleInt * deg2rad;
-            var px = centerX + radius * Math.cos(pRad);
-            var py = centerY - radius * Math.sin(pRad);
-            
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(px, py, 12);
-            dc.setColor(barColor, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(px, py, 10);
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(px, py, 4);
-        }
-        
-        // Draw Label
-        drawProgressLabel(dc, centerX, centerY, radius, barWidth);
-    }
-
-    // ============================================
-    // getProgressValue - Get Progress (0.0 - 1.0)
-    // ============================================
-    private function getProgressValue() as Float {
-        if (_dataManager == null) { return 0.0; }
-        
-        var dataType = (_settings != null) ? _settings.bottomBarData : 0;
-        
-        if (dataType == 0) {
-            return _dataManager.battery / 100.0;
-        } else if (dataType == 1) { // Steps
-            return _dataManager.steps.toFloat() / _dataManager.stepGoal;
-        } else if (dataType == 2) { // Floors
-            return _dataManager.floorsClimbed.toFloat() / _dataManager.floorsClimbedGoal;
-        } else if (dataType == 3) { // Calories
-            return _dataManager.calories.toFloat() / 3000.0;
-        } else if (dataType == 4) { // Active Minutes
-            return _dataManager.activeMinutesDay.toFloat() / _dataManager.activeMinutesWeekGoal;
-        }
-        return 0.0;
-    }
-
-    // ============================================
-    // drawProgressLabel - Label Above Progress Bar
-    // ============================================
-    private function drawProgressLabel(dc as Dc, centerX as Number, centerY as Number, radius as Number, barWidth as Number) as Void {
-        if (_renderer == null) { return; }
-        
-        var dataType = (_settings != null) ? _settings.bottomBarData : 0;
-        var labels = ["BATT", "STEP", "FLR", "CAL", "ACT"];
-        var label = labels[dataType];
-        var valueStr = getProgressValueString(dataType);
-        
-        var displayText = label;
-        if (!valueStr.equals("")) {
-            displayText = label + ": " + valueStr;
-        }
-        
-        var font = _renderer.getFont(:small);
-        var fontHeight = dc.getFontHeight(font);
-        var barTopEdge = radius - (barWidth / 2);
-        var ly = centerY + barTopEdge - 20 - (fontHeight / 2);
-        
-        dc.setColor(Core.Colors.LABEL, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(centerX, ly, font, displayText, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-    }
-
-    // ============================================
-    // getProgressValueString - Get Formatted Value
-    // ============================================
-    private function getProgressValueString(dataType as Number) as String {
-        if (_dataManager == null) { return ""; }
-        var batteryMode = 0;
-        if (_settings != null) { batteryMode = _settings.batteryDisplayMode; }
-        
-        return _dataManager.getFormattedValue(dataType, batteryMode);
-    }
 }

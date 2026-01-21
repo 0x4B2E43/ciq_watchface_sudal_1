@@ -80,5 +80,9 @@ module Core {
         
         function setShape(shape as Number) as Void {
         }
+        
+        // New Modular Digit Interface
+        function drawModularDigit(dc as Dc, x as Number, y as Number, digit as String, size as Symbol, activeColor as Number, inactiveColor as Number, flags as Number) as Void {
+        }
     }
 }
