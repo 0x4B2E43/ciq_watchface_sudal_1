@@ -16,7 +16,7 @@ module Core {
         const PULSE_OX = 7;
         const BODY_BATTERY = 8;
         const VO2_MAX = 9;
-        const HRV = 10;
+        // 10 (HRV) removed: SensorHistory HRV was never wired up (always read 0)
         const STRESS = 11;
         const FLOORS = 12;
     }

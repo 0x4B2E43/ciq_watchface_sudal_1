@@ -19,7 +19,8 @@ module Core {
     public var distance as Float = 0.0f; // Meters
     public var floorsClimbed as Number = 0;
     public var activeMinutesDay as Number = 0;
-    
+    public var activeMinutesWeek as Number = 0;
+
     // --- Goals ---
     public var stepGoal as Number = 1; // Avoid divide by zero
     public var floorsClimbedGoal as Number = 1;
@@ -29,7 +30,6 @@ module Core {
     public var pulseOx as Number = 0;
     public var bodyBattery as Number = 0;
     public var vo2Max as Number = 0;
-    public var hrvStatus as Number = 0;
     public var stress as Number = 0;
 
     // --- Environment ---
@@ -146,19 +146,6 @@ module Core {
             }
         }
         if (DEBUG) { System.println("----------------------"); }
-        
-        // HRV Status (If available)
-        // Note: getHeartRateVariabilityStatusHistory is available since API 4.1.0
-        // We use a safe check, but if the compiler complains, we might need to exclude it for some devices.
-        if ((Toybox has :SensorHistory) && (Toybox.SensorHistory has :getHeartRateVariabilityStatusHistory)) {
-             // var hrvIter = Toybox.SensorHistory.getHeartRateVariabilityStatusHistory({:period => 1, :order => SensorHistory.ORDER_NEWEST_FIRST});
-             // if (hrvIter != null) {
-             //    var sample = hrvIter.next();
-             //    if (sample != null && sample.data != null) {
-             //        hrvStatus = sample.data.toNumber();
-             //    }
-             // }
-        }
     }
 
     // Helper to get UserProfile (VO2 Max)
@@ -235,7 +222,8 @@ module Core {
         if (info has :distance && info.distance != null) { distance = info.distance / 100.0f; } // cm to meters
         if (info has :floorsClimbed && info.floorsClimbed != null) { floorsClimbed = info.floorsClimbed; }
         if (info has :activeMinutesDay && info.activeMinutesDay != null) { activeMinutesDay = info.activeMinutesDay.total; }
-        
+        if (info has :activeMinutesWeek && info.activeMinutesWeek != null) { activeMinutesWeek = info.activeMinutesWeek.total; }
+
         // Goals
         if (info has :stepGoal && info.stepGoal != null) { stepGoal = info.stepGoal; }
         if (info has :floorsClimbedGoal && info.floorsClimbedGoal != null) { floorsClimbedGoal = info.floorsClimbedGoal; }
@@ -347,7 +335,6 @@ module Core {
         else if (dataType == DataFieldType.PULSE_OX) { return pulseOx.format("%d"); }
         else if (dataType == DataFieldType.BODY_BATTERY) { return bodyBattery.format("%d"); }
         else if (dataType == DataFieldType.VO2_MAX) { return vo2Max.format("%d"); }
-        else if (dataType == DataFieldType.HRV) { return hrvStatus.format("%d"); }
         else if (dataType == DataFieldType.STRESS) { return stress.format("%d"); }
         else if (dataType == DataFieldType.FLOORS) { return floorsClimbed.format("%d"); }
 

@@ -316,7 +316,9 @@ class ThemeRenderer extends Core.BaseRenderer {
         var now = Time.now();
         var clockTime = System.getClockTime();
         var localNow = now.value() + clockTime.timeZoneOffset;
-        var dowIndex = (localNow / 86400) % 7;
+        // epoch day 0 (1970-01-01) is a Thursday, which is index 3 in DAYS_STR
+        // (0=Mon); add 3 so the weekday aligns with the label table.
+        var dowIndex = ((localNow / 86400) + 3) % 7;
 
         var info = Gregorian.info(now, Time.FORMAT_SHORT);
         var dayStr = info.day.format("/%02d"); // prefix in format string to avoid per-frame "/" concat

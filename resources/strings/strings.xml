@@ -43,7 +43,6 @@
     <string id="DataFieldPulseOx">Pulse Ox</string>
     <string id="DataFieldBodyBattery">Body Battery</string>
     <string id="DataFieldVO2Max">VO2 Max</string>
-    <string id="DataFieldHRV">HRV Status</string>
     <string id="DataFieldStress">Stress</string>
     <string id="DataFieldFloors">Floors</string>
 

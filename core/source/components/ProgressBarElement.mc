@@ -103,7 +103,8 @@ module Core {
                 return _dataManager.calories.toFloat() / 3000.0;
             } else if (dataType == BottomBarType.ACTIVE_MINUTES) {
                  if (_dataManager.activeMinutesWeekGoal == 0) { return 0.0; }
-                return _dataManager.activeMinutesDay.toFloat() / _dataManager.activeMinutesWeekGoal;
+                // Garmin intensity-minutes goal is weekly, so use the weekly total.
+                return _dataManager.activeMinutesWeek.toFloat() / _dataManager.activeMinutesWeekGoal;
             }
             return 0.0;
         }

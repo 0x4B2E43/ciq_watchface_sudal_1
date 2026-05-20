@@ -163,7 +163,6 @@ class DataFieldsMenu extends WatchUi.Menu2 {
         else if (type == 7) { return "Pulse Ox"; }
         else if (type == 8) { return "Body Battery"; }
         else if (type == 9) { return "VO2 Max"; }
-        else if (type == 10) { return "HRV"; }
         else if (type == 11) { return "Stress"; }
         else if (type == 12) { return "Floors"; }
         return "Unknown";
@@ -197,7 +196,6 @@ class DataFieldTypeMenu extends WatchUi.Menu2 {
         addItem(new WatchUi.MenuItem("Pulse Ox", null, 7, null));
         addItem(new WatchUi.MenuItem("Body Battery", null, 8, null));
         addItem(new WatchUi.MenuItem("VO2 Max", null, 9, null));
-        addItem(new WatchUi.MenuItem("HRV", null, 10, null));
         addItem(new WatchUi.MenuItem("Stress", null, 11, null));
         addItem(new WatchUi.MenuItem("Floors", null, 12, null));
     }
