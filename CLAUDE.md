@@ -58,7 +58,7 @@ The `BaseRenderer` interface (`core/source/interfaces/`) is the seam that decoup
 ### Two concepts worth knowing before editing
 
 - **Settings / Night Mode** (`core/source/managers/SettingsManager.mc`): handles `Properties`, premium-vs-free gating, and night mode. Free = global day/night switch; Premium = per-field `*_Night` overrides (e.g. `Data1` vs `Data1_Night`). Properties are defined in `resources/settings/properties.xml` and the on-device menu in `source/menus/OnDeviceSettingsMenu.mc`. Keep `DEFAULT_*` constants in `SettingsManager` in sync with `properties.xml` defaults.
-- **Pixel-accurate padding** (`DotMatrix.mc`): the engine scans actual pixel bounds (not bounding boxes) so icons and text can be packed tightly. `DotMatrix` exposes the per-symbol visual padding; `drawTopDataFields()` currently uses a fixed `iconGap`, but the padding helpers are there if you reintroduce the visual-gap formula `Gap = TargetVisualGap - IconRightPadding - TextLeftPadding`.
+- **Data-field spacing** (`ThemeRenderer.drawTopDataFields()`): data fields use a fixed `iconGap` between icon and value. (The old `DotMatrix.mc` pixel-bounds padding engine and the `getIconRightPadding`/`getTextLeftPadding` helpers were removed in the health-check cleanup — `DotMatrix.mc` no longer exists; `ThemeRenderer` now holds the foreground color directly in `_color`.)
 
 ### Adding a data field / icon
 
@@ -75,3 +75,7 @@ The `BaseRenderer` interface (`core/source/interfaces/`) is the seam that decoup
 - Always handle `null` (e.g. off-wrist sensor reads).
 
 `bin/`, `gen/`, `mir/`, `internal-mir/` are build artifacts (gitignored where applicable) — don't edit them.
+
+## Design System
+
+Always read `DESIGN.md` before any visual/UI change. It defines: the aesthetic (retro-functional dot-matrix), the governing rule (**dot-matrix renders DATA, never decoration**), the font split (data = dot-matrix fonts, text labels = Orbitron `FontAZ`), the layered color system (single high-contrast main color + per-field Morandi icon accents over pure-black AMOLED), circle-first layout (two round devices + one rectangular `venux1`), and always-on / burn-in / memory constraints. Technical values in DESIGN.md are kept in sync with `core/source/Constants.mc` and `source/styles/dot_matrix/`. Do not deviate without explicit user approval; when reviewing or adding UI, flag anything that contradicts DESIGN.md.
