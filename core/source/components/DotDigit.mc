@@ -28,10 +28,5 @@ module Core {
             dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
             dc.drawText(x, y, font, digit, flags);
         }
-
-        // Allow customizing the background character if needed
-        function setBackgroundChar(char as String) as Void {
-            _bgChar = char;
-        }
     }
 }

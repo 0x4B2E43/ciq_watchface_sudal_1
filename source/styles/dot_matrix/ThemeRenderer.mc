@@ -46,7 +46,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         BaseRenderer.initialize();
         // Default init
         _dotMatrix = new DotMatrix(8, 2, Graphics.COLOR_WHITE);
-        
+
         // FontAZ is shape-independent; load it once.
         _fontAZ = WatchUi.loadResource(Rez.Fonts.FontAZ);
         // Load the shape-specific fonts for the default shape only.
@@ -55,7 +55,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         _dotDigit = new Core.DotDigit();
 
         // Build the icon glyph cache once (ids 0..14 map to PUA 0xE000+),
-        // so drawIcon/drawBatteryBar never build a String per frame.
+        // so drawIcon never builds a String per frame.
         _iconChars = new [15] as Array<String>;
         for (var i = 0; i < 15; i++) {
             _iconChars[i] = (0xE000 + i).toChar().toString();
@@ -65,7 +65,7 @@ class ThemeRenderer extends Core.BaseRenderer {
     function setColor(color as Number) as Void {
         _dotMatrix.setColor(color);
     }
-    
+
     function setShape(shape as Number) as Void {
         _shape = shape;
         loadFontsForShape(shape); // swap resident fonts only when the shape actually changes
@@ -95,31 +95,6 @@ class ThemeRenderer extends Core.BaseRenderer {
         return _fontLarge; // Default to Large
     }
 
-    // ...existing code...
-
-    // --- Helper to apply size ---
-    private function applySize(size as Symbol) as Void {
-        var config = SIZE_LARGE;
-        
-        switch (size) {
-            case :xl:
-                config = SIZE_XL;
-                break;
-            case :large:
-                config = SIZE_LARGE;
-                break;
-            case :small:
-                config = SIZE_SMALL;
-                break;
-            case :lines:
-                config = SIZE_LINES;
-                break;
-        }
-        
-        _dotMatrix.setSize(config[0], config[1]);
-        // _dotMatrix.setSmallFont(isSmall); // Removed: Unified 7x7 scheme
-    }
-    
     // --- Public Interface for Components ---
 
     function getDotSize(size as Symbol) as Number {
@@ -138,139 +113,27 @@ class ThemeRenderer extends Core.BaseRenderer {
         return config[1];
     }
 
-    function getTimeWidth(hours as Number, minutes as Number, size as Symbol) as Number {
-        var hStr = hours.format("%02d");
-        var mStr = minutes.format("%02d");
-        
-        var wH = getTextWidth(hStr, size);
-        var wM = getTextWidth(mStr, size);
-        var wC = getTextWidth(":", size);
-        
-        var spacing = 7;
-        var gap = 7;
-        if (size == :small) {
-            spacing = 1;
-            gap = 2;
-        } else if (size == :xl) {
-            spacing = 10;
-            gap = 10;
-        }
-        
-        var visualWH = wH - spacing;
-        var visualWM = wM - spacing;
-        var visualWC = wC - spacing;
-        
-        return visualWH + gap + visualWC + gap + visualWM;
-    }
-
-    function getTimeRightEdgeOffset(hours as Number, minutes as Number, seconds as Number, secondaryDisplay as Number, size as Symbol) as Number {
-        var hStr = hours.format("%02d");
-        var mStr = minutes.format("%02d");
-        var sStr = seconds.format("%02d");
-        
-        var wH = getTextWidth(hStr, size);
-        var wM = getTextWidth(mStr, size);
-        var wS = getTextWidth(sStr, size);
-        var wC = getTextWidth(":", size);
-        
-        var spacing = 7;
-        var gap = 7;
-        if (size == :small) {
-            spacing = 1;
-            gap = 2;
-        } else if (size == :xl) {
-            spacing = 10;
-            gap = 10;
-        }
-        
-        var visualWH = wH - spacing;
-        var visualWM = wM - spacing;
-        var visualWS = wS - spacing;
-        var visualWC = wC - spacing;
-        
-        var totalWidth = visualWH + gap + visualWC + gap + visualWM;
-        if (secondaryDisplay == 0) { // Seconds
-            totalWidth += gap + visualWC + gap + visualWS;
-        }
-        
-        return totalWidth / 2;
-    }
-
-    function getTextWidth(text as String, size as Symbol) as Number {
-        if (size == :xl) {
-            // XL Font: 13x13 dots, 4px size, 2px spacing -> 6px unit.
-            // Width = 13 * 6 = 78 per char.
-            // Spacing = 10.
-            return text.length() * (78 + 10);
-        }
-        
-        // Manual Calculation (Replaces DotMatrix.getTextWidth)
-        var dotSize = getDotSize(size);
-        var spacing = getSpacing(size);
-        var unit = dotSize + spacing;
-        var padding = dotSize; 
-        var defaultCharWidth = 5 * unit;
-        
-        var width = 0;
-        var chars = text.toCharArray();
-        
-        for (var i = 0; i < chars.size(); i++) {
-            var char = chars[i];
-            if (char == ' ') {
-                width += 3 * unit;
-            } else if (char == 'k') {
-                width += 4 * unit;
-            } else if (char == '1') {
-                width += 3 * unit;
-            } else if (char == ':') {
-                width += 2 * unit; // Colon
-            } else {
-                width += defaultCharWidth;
-            }
-            
-            if (i < chars.size() - 1) {
-                width += padding;
-            }
-        }
-        return width;
-    }
-
     function getIconWidth(iconId as Number, size as Symbol) as Number {
         var dotSize = getDotSize(size);
         var spacing = getSpacing(size);
         var unit = dotSize + spacing;
-        
+
         // Special Case: Battery Bar Segments (Icon 13) are 3x2
         if (iconId == 13) {
             return 3 * unit;
         }
-        
+
         // Default Icon is 7x7
         var cols = 7;
         return cols * unit;
-    }
-
-    function getIconHeight(size as Symbol) as Number {
-        var config = SIZE_LARGE;
-        var rows = 7;
-        switch (size) {
-            case :xl: 
-                config = SIZE_XL; 
-                rows = 13;
-                break;
-            case :large: config = SIZE_LARGE; break;
-            case :small: config = SIZE_SMALL; break;
-            case :lines: config = SIZE_LINES; break;
-        }
-        return rows * (config[0] + config[1]);
     }
 
     function getTextHeight(size as Symbol) as Number {
         var config = SIZE_LARGE;
         var rows = 7;
         switch (size) {
-            case :xl: 
-                config = SIZE_XL; 
+            case :xl:
+                config = SIZE_XL;
                 rows = 13;
                 break;
             case :large: config = SIZE_LARGE; break;
@@ -279,15 +142,14 @@ class ThemeRenderer extends Core.BaseRenderer {
         }
         return rows * (config[0] + config[1]);
     }
-    
+
     function getHeight(size as Symbol) as Number {
-        // applySize(size); // Removed side effect
         // DotMatrix height is always 7 units (except XL which is 13)
         var config = SIZE_LARGE;
         var rows = 7;
         switch (size) {
-            case :xl: 
-                config = SIZE_XL; 
+            case :xl:
+                config = SIZE_XL;
                 rows = 13;
                 break;
             case :large: config = SIZE_LARGE; break;
@@ -314,7 +176,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         var font = getFont(size);
         var gap = 14;
         var spacing = 7;
-        
+
         if (size == :small) {
             gap = 4;
             spacing = 1;
@@ -322,43 +184,43 @@ class ThemeRenderer extends Core.BaseRenderer {
             gap = 10;
             spacing = 10;
         }
-        
+
         // Format time strings
         var hStr = hours.format("%02d");
         var mStr = minutes.format("%02d");
         var sStr = seconds.format("%02d");
-        
+
         var wH = dc.getTextWidthInPixels(hStr, font);
         var wM = dc.getTextWidthInPixels(mStr, font);
         var wC = dc.getTextWidthInPixels(":", font);
-        
+
         var visualWH = wH - spacing;
         var visualWM = wM - spacing;
         var visualWC = wC - spacing;
-        
+
         var mainTimeWidth = visualWH + gap + visualWC + gap + visualWM;
         var startX = x - (mainTimeWidth / 2);
-        
+
         var fontHeight = getTextHeight(size);
         var fontAZHeight = dc.getFontHeight(_fontAZ);
         var headerY = (y - (fontHeight / 2)) - 10 - fontAZHeight;
         var topLineY = headerY - 4;
-        
+
         // 4. Draw Time Digits (HH:MM) and Calculate Anchors for Data Fields
         // We need to know exactly where H1, H2, M1, M2 start to align data fields
-        
+
         // H1 Start
         var xH1 = startX;
         // H2 Start = xH1 + width(H1)
         var wH1 = dc.getTextWidthInPixels(hStr.substring(0, 1), font);
         var xH2 = xH1 + wH1;
-        
+
         // M1 Start = startX + visualWH + gap + visualWC + gap
         var xM1 = startX + visualWH + gap + visualWC + gap;
         // M2 Start = xM1 + width(M1)
         var wM1 = dc.getTextWidthInPixels(mStr.substring(0, 1), font);
         var xM2 = xM1 + wM1;
-        
+
         _anchors[0] = xH1;
         _anchors[1] = xH2;
         _anchors[2] = xM1;
@@ -368,20 +230,20 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Note: moved down because we need anchors calculated from time layout
         // But wait, TopDataFields draws ABOVE time.
         // We can explicitly calculate anchors first, then draw top fields, then draw time.
-        
+
         drawTopDataFields(dc, topLineY, _anchors);
-        
+
         // 2. Draw Top Separator Line
         dc.setColor(Core.Colors.INACTIVE, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(startX, topLineY, mainTimeWidth, 2);
-        
+
         // 3. Draw Header Info (Date/DOW/Secondary)
         drawHeaderInfo(dc, startX, headerY, mainTimeWidth, visualWH, visualWC, gap, spacing, font, sStr, secondaryDisplay, suffix);
-        
+
         // 4. Draw Time Digits (HH:MM)
         // We reuse the strings and positions
         drawTimeDigits(dc, startX, y, hStr, mStr, font, visualWH, visualWC, gap, size);
-        
+
         // 5. Draw Bottom Separator Line
         var lineY = y + (fontHeight / 2) + 10;
         dc.setColor(Core.Colors.INACTIVE, Graphics.COLOR_TRANSPARENT);
@@ -395,12 +257,12 @@ class ThemeRenderer extends Core.BaseRenderer {
         var settings = Core.SettingsManager.getInstance();
         var dataManager = Core.DataManager.getInstance();
         var isNight = settings.isNightMode();
-        
+
         var dataType1 = settings.getDataFieldType(0, isNight); // TL
         var dataType2 = settings.getDataFieldType(2, isNight); // TR
         var dataTypeMidL = settings.getDataFieldType(1, isNight); // MidL
         var dataTypeMidR = settings.getDataFieldType(3, isNight); // MidR
-        
+
         var iconColor1 = settings.getIconColor(0);
         var iconColor2 = settings.getIconColor(2);
         var iconColorMidL = settings.getIconColor(1);
@@ -410,7 +272,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         var dataStr2 = dataManager.getFormattedValue(dataType2, settings.batteryDisplayMode);
         var dataStrMidL = dataManager.getFormattedValue(dataTypeMidL, settings.batteryDisplayMode);
         var dataStrMidR = dataManager.getFormattedValue(dataTypeMidR, settings.batteryDisplayMode);
-        
+
         var iconId1 = dataType1;
         var iconId2 = dataType2;
         var iconIdMidL = dataTypeMidL;
@@ -453,40 +315,39 @@ class ThemeRenderer extends Core.BaseRenderer {
     // ============================================
     // drawHeaderInfo - Date, DOW, Secondary Display
     // ============================================
-    private function drawHeaderInfo(dc as Dc, startX as Number, headerY as Number, mainTimeWidth as Number, 
-                                     visualWH as Number, visualWC as Number, gap as Number, spacing as Number, 
+    private function drawHeaderInfo(dc as Dc, startX as Number, headerY as Number, mainTimeWidth as Number,
+                                     visualWH as Number, visualWC as Number, gap as Number, spacing as Number,
                                      font, sStr as String, secondaryDisplay as Number, suffix as String?) as Void {
         // Calculate date info
         var now = Time.now();
         var clockTime = System.getClockTime();
         var localNow = now.value() + clockTime.timeZoneOffset;
         var dowIndex = (localNow / 86400) % 7;
-        
+
         var info = Gregorian.info(now, Time.FORMAT_SHORT);
         var dayStr = info.day.format("/%02d"); // prefix in format string to avoid per-frame "/" concat
         var monthStr = MONTHS_STR[info.month - 1];
         var dowStr = DAYS_STR[dowIndex];
-        
+
         // Calculate X positions for alignment
         var wOneDigit = dc.getTextWidthInPixels("0", font) - spacing;
         var xH1_Right = startX + wOneDigit;
         var xH2_Right = startX + 2 * wOneDigit + spacing;
         var startX_Min = startX + visualWH + gap + visualWC + gap;
         var xM1_Right = startX_Min + wOneDigit;
-        var xM2_Right = startX_Min + (mainTimeWidth - visualWH - gap - visualWC - gap - visualWH + visualWH);
-        xM2_Right = startX + mainTimeWidth; // Simplified: right edge
-        
+        var xM2_Right = startX + mainTimeWidth; // right edge
+
         dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
-        
+
         // 1. Month (Above H1, Right Aligned)
         dc.drawText(xH1_Right, headerY, _fontAZ, monthStr, Graphics.TEXT_JUSTIFY_RIGHT);
-        
+
         // 2. Date (Above H2, Right Aligned) - dayStr already carries the "/" prefix
         dc.drawText(xH2_Right, headerY, _fontAZ, dayStr, Graphics.TEXT_JUSTIFY_RIGHT);
-        
+
         // 3. Day of Week (Above M1, Right Aligned)
         dc.drawText(xM1_Right, headerY, _fontAZ, dowStr, Graphics.TEXT_JUSTIFY_RIGHT);
-        
+
         // 4. Secondary Display (Above M2, Right Aligned)
         if (secondaryDisplay == 0) {
             dc.drawText(xM2_Right, headerY, _fontAZ, sStr, Graphics.TEXT_JUSTIFY_RIGHT);
@@ -501,19 +362,19 @@ class ThemeRenderer extends Core.BaseRenderer {
     // ============================================
     // drawTimeDigits - HH:MM Display
     // ============================================
-    private function drawTimeDigits(dc as Dc, startX as Number, y as Number, hStr as String, mStr as String, 
+    private function drawTimeDigits(dc as Dc, startX as Number, y as Number, hStr as String, mStr as String,
                                      font, visualWH as Number, visualWC as Number, gap as Number, size as Symbol) as Void {
         var inactiveColor = Core.Colors.INACTIVE;
         var currentX = startX;
-        
+
         // Draw Hours
         drawDigitBlock(dc, currentX, y, hStr, font, inactiveColor, _dotMatrix._color, size);
         currentX += visualWH + gap;
-        
+
         // Draw Colon
         drawDigitBlock(dc, currentX, y, ":", font, inactiveColor, _dotMatrix._color, size);
         currentX += visualWC + gap;
-        
+
         // Draw Minutes
         drawDigitBlock(dc, currentX, y, mStr, font, inactiveColor, _dotMatrix._color, size);
     }
@@ -522,85 +383,48 @@ class ThemeRenderer extends Core.BaseRenderer {
     function drawDigitBlock(dc as Dc, x as Number, y as Number, text as String, font, bgColor as Number, fgColor as Number, size as Symbol) as Void {
         var chars = text.toCharArray();
         var currentX = x;
-        
+
         // Determine Background Char
         var isColon = text.equals(":");
-        
+
         for (var i = 0; i < chars.size(); i++) {
             var charStr = chars[i].toString();
-            
-            // 1. Draw Modular Digit (Background + Foreground)
-            // Use modular rendering for XL/Small digits (excluding colon)
-            // Note: colon passed to this function usually triggers isColon=true for the whole block
+
+            // 1. Draw Modular Digit (Background + Foreground) for XL/Small digits (excluding colon)
             if ((size == :xl || size == :small) && !isColon && _dotDigit != null) {
-                // We use the generic drawModularDigit which calls _dotDigit.draw
-                // Note: drawModularDigit expects 'size' to lookup font, but here we have 'font' derived from helper?
-                // Actually drawDigitBlock is called with 'font' resolved.
-                // But drawModularDigit resolves font again.
-                // For consistency/performance reuse, we can call _dotDigit directly here since we have the font.
-               var flags = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-               _dotDigit.draw(dc, currentX, y, charStr, font, fgColor, bgColor, flags);
+                // Call _dotDigit directly since the font is already resolved here.
+                var flags = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+                _dotDigit.draw(dc, currentX, y, charStr, font, fgColor, bgColor, flags);
             } else {
                 // 2. Standard Draw (Foreground Only) for other cases
                 dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
                 dc.drawText(currentX, y, font, charStr, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
             }
-            
-            // Advance X
-            // We need the width of this specific char
+
+            // Advance X by this char's width (getTextWidthInPixels includes trailing xadvance)
             var charWidth = dc.getTextWidthInPixels(charStr, font);
-            // Note: getTextWidthInPixels includes the trailing spacing (xadvance)
-            // But we want to advance by exactly that amount for the next char
-            currentX += charWidth; 
+            currentX += charWidth;
         }
     }
 
-    function drawText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
-        var font = getFont(size);
-        var activeColor = _dotMatrix._color;
-        var inactiveColor = Core.Colors.INACTIVE;
-        
-        var chars = text.toCharArray();
-        var currentX = x;
-
-        for (var i = 0; i < chars.size(); i++) {
-            var charStr = chars[i].toString();
-            var charWidth = dc.getTextWidthInPixels(charStr, font);
-            
-            var isDigit = (charStr.toNumber() != null);
-            var flags = Graphics.TEXT_JUSTIFY_LEFT;
-
-            if (isDigit && _dotDigit != null) {
-                // Use modular drawing for digits
-                drawModularDigit(dc, currentX, y, charStr, size, activeColor, inactiveColor, flags);
-            } else {
-                // Normal draw for non-digits
-                dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
-                dc.drawText(currentX, y, font, charStr, flags);
-            }
-             currentX += charWidth;
-        }
-    }
-    
     function drawCenteredText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
         var font = getFont(size);
         var activeColor = _dotMatrix._color;
         var inactiveColor = Core.Colors.INACTIVE;
-        
+
         var width = dc.getTextWidthInPixels(text, font);
         var startX = x - (width / 2);
-        
+
         var chars = text.toCharArray();
         var currentX = startX;
 
         for (var i = 0; i < chars.size(); i++) {
             var charStr = chars[i].toString();
             var charWidth = dc.getTextWidthInPixels(charStr, font);
-            
+
             var isDigit = (charStr.toNumber() != null);
-            
-            // Use LEFT | VCENTER to align each character properly on the Y-center line
-            // Note: drawCenteredText usually expects 'y' to be the center.
+
+            // Use LEFT | VCENTER to align each character on the Y-center line (y is the center).
             var flags = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
 
             if (isDigit && _dotDigit != null) {
@@ -611,30 +435,6 @@ class ThemeRenderer extends Core.BaseRenderer {
             }
              currentX += charWidth;
         }
-    }
-
-    function drawStatusDot(dc as Dc, x as Number, y as Number, size as Symbol, color as Number) as Void {
-        // Draw a solid circle (not dot matrix style)
-        // Center it vertically based on the font height
-        
-        var height = getTextHeight(size);
-        var centerY = y + (height / 2);
-        
-        // Determine radius
-        var radius = 5;
-        if (size == :large) { radius = 5; }
-        
-        // Center X is x + radius (assuming x is left edge)
-        var centerX = x + radius;
-        
-        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(centerX, centerY, radius);
-    }
-
-    function getStatusDotWidth(size as Symbol) as Number {
-        var radius = 3;
-        if (size == :large) { radius = 5; }
-        return radius * 2;
     }
 
     function drawIcon(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol) as Void {
@@ -659,110 +459,9 @@ class ThemeRenderer extends Core.BaseRenderer {
     function drawIconWithColor(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol, color as Number) as Void {
         var font = getFont(size);
         var iconChar = iconCharFor(iconId);
-        
+
         // Use specific color for this icon
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
-        
-        // Restore default color? 
-        // It's better if the next draw call sets its own color, but to be safe:
-        // dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
-    }
-
-    function drawDashedLine(dc as Dc, x as Number, y as Number, width as Number, size as Symbol) as Void {
-        // Replicate drawDashedLine logic without DotMatrix
-        var dotSize = getDotSize(size);
-        var spacing = getSpacing(size);
-        var activeColor = _dotMatrix._color; // Still using color from DotMatrix for now, or use set color
-        
-        var dashWidth = dotSize * 2;
-        var gap = dotSize + spacing;
-        var step = dashWidth + gap;
-        var currentX = x;
-        
-        dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
-        
-        while (currentX < x + width) {
-             if (_shape == 1) {
-                // Square: One long rectangle
-                dc.fillRectangle(currentX, y, dashWidth, dotSize);
-            } else {
-                // Circle: Two circles touching
-                var r = dotSize / 2;
-                dc.fillCircle(currentX + r, y + r, r);
-                dc.fillCircle(currentX + r + dotSize, y + r, r);
-            }
-            currentX += step;
-        }
-    }
-
-    function drawBatteryBar(dc as Dc, x as Number, y as Number, width as Number, battery as Float, size as Symbol, color as Number, alignRight as Boolean) as Void {
-        // Use the new 3x2 Icon (Index 13)
-        var iconId = 13;
-        var font = getFont(size);
-        var iconChar = iconCharFor(iconId);
-        
-        // Get width of one segment
-        var segmentWidth = getIconWidth(iconId, size);
-        // Add some spacing between segments (Increased for better separation)
-        var spacing = 4; 
-        if (size == :small) { spacing = 2; }
-        
-        var unit = segmentWidth + spacing;
-        
-        // Calculate total segments that fit in width
-        var totalSegments = width / unit;
-        
-        // Limit to Max 20 segments
-        if (totalSegments > 20) {
-            totalSegments = 20;
-        }
-        
-        // Calculate active segments based on battery percentage
-        var activeSegments = (totalSegments * (battery / 100.0)).toNumber();
-        if (activeSegments == 0 && battery > 0) { activeSegments = 1; } 
-        
-        var currentX = x;
-        
-        // Align the bar
-        var actualWidth = totalSegments * unit;
-        var startX = x;
-        
-        if (alignRight) {
-            // Align Right: Start pushed to the right
-            startX = x + (width - actualWidth);
-        } else {
-            // Align Left: Start at x
-            startX = x;
-        }
-        
-        currentX = startX;
-
-        for (var i = 0; i < totalSegments; i++) {
-            if (i < activeSegments) {
-                // Active: Use Specified Color (or Theme Color if -1)
-                var activeColor = (color != -1) ? color : _dotMatrix._color;
-                dc.setColor(activeColor, Graphics.COLOR_TRANSPARENT);
-            } else {
-                // Inactive: Use Dimmed Color
-                dc.setColor(Core.Colors.INACTIVE, Graphics.COLOR_TRANSPARENT);
-            }
-            
-            // Draw the 3x2 Icon
-            dc.drawText(currentX, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
-            
-            currentX += unit;
-        }
-    }
-
-    function getIconRightPadding(iconId as Number, size as Symbol) as Number {
-        // Deprecated: return 0. 
-        // With fonts, we rely on natural spacing or fixed gaps.
-        return 0;
-    }
-
-    function getTextLeftPadding(text as String, size as Symbol) as Number {
-        // Deprecated: return 0.
-        return 0;
     }
 }
