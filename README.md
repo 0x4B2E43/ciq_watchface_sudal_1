@@ -17,7 +17,7 @@
 sudal_1/
 ├── core/                   # 通用核心模組 (可重用於其他錶面)
 │   ├── source/
-│   │   ├── components/     # UI 元件 (DataFieldElement, TimeElement 等)
+│   │   ├── components/     # UI 元件 (TimeElement, ProgressBarElement 等)
 │   │   ├── interfaces/     # 介面定義 (BaseRenderer)
 │   │   └── managers/       # 邏輯管理器 (DataManager, SettingsManager)
 │
@@ -42,8 +42,9 @@ sudal_1/
     *   `DataManager`: 負責從系統 (`ActivityMonitor`, `SystemStats`, `SensorHistory`) 獲取數據 (如心率、步數、電量)。它緩存了數據以減少系統呼叫。
     *   `SettingsManager`: 負責讀取 `Properties`，處理付費/免費邏輯 (Premium Check)，以及複雜的「夜間模式」邏輯 (全域日夜 vs 個別欄位覆蓋)。
 *   **Components**:
-    *   `DataFieldElement`: 通用的數據顯示元件。包含圖示 (Icon) 和數值 (Text)。負責計算動態間距 (Dynamic Gap) 以確保視覺平衡。
     *   `TimeElement`: 顯示時間 (HH:MM)。
+    *   `ProgressBarElement`: 環形進度條。
+    *   註：頂部的四個數據欄位 (Data Fields) 並非由獨立 Component 繪製，而是直接在 `ThemeRenderer.drawTopDataFields()` 內渲染；數值格式化由 `DataManager.getFormattedValue()` 負責。
 *   **Interfaces**:
     *   `BaseRenderer`: 定義了繪圖所需的標準介面 (如 `drawText`, `drawIcon`, `getTextWidth`)，讓 Components 與具體的渲染風格解耦。
 
@@ -78,12 +79,10 @@ sudal_1/
 2.  **`MainLayoutDrawable.draw(dc)`**:
     *   計算佈局座標 (置中、行距)。
     *   呼叫各個 Element 的 `draw()` 方法。
-3.  **`DataFieldElement.draw(dc)`**:
-    *   從 `SettingsManager` 獲取當前欄位類型 (考慮日夜模式)。
-    *   從 `DataManager` 獲取對應數值。
-    *   呼叫 `Renderer` 計算寬度與間距。
-    *   **間距計算**: `Gap = TargetVisualGap - IconRightPadding - TextLeftPadding`。
-    *   呼叫 `Renderer.drawIcon` 和 `Renderer.drawText`。
+3.  **`ThemeRenderer.drawTopDataFields(dc)`**:
+    *   針對四個位置 (0=TL, 1=MidL, 2=TR, 3=MidR)，從 `SettingsManager` 獲取欄位類型 (考慮日夜模式) 與圖示顏色。
+    *   呼叫 `DataManager.getFormattedValue()` 取得格式化後的數值字串。
+    *   依序繪製 Icon 與數值 (目前使用固定 `iconGap`)。
 4.  **`ThemeRenderer` -> `DotMatrix`**:
     *   檢查 Cache 是否有對應 Bitmap。
     *   若無，根據 JSON Pattern 繪製點陣到 Bitmap 並緩存。
@@ -101,22 +100,23 @@ sudal_1/
     *   每個數據欄位都有對應的 `_night` 設定 (例如 `Data1` vs `Data1_Night`)。
     *   邏輯：如果是夜間，且設定了特殊的夜間數據類型，則顯示夜間數據；否則顯示日間數據或隱藏。
 
-### 4.2 動態間距 (Dynamic Spacing)
+### 4.2 像素級邊界 (Pixel-accurate Padding)
 
-位於 `DataFieldElement.mc` 與 `DotMatrix.mc`。
-為了讓不規則形狀的圖示 (Icon) 與數字 (Text) 保持視覺上一致的距離：
-1.  **Visual Gap**: 設定目標視覺間距 (例如 2 個單位)。
-2.  **Scanning**: `DotMatrix` 掃描圖示最右側的像素行，與文字最左側的像素行。
-3.  **Calculation**: 算出 "物理間距" (Physical Gap)，這可能是負值 (代表 Bounding Box 重疊)，但視覺上像素是不重疊的。
+位於 `DotMatrix.mc`。
+為了讓不規則形狀的圖示 (Icon) 與數字 (Text) 能緊密排列：
+1.  **Scanning**: `DotMatrix` 掃描圖示最右側的像素行，與文字最左側的像素行，得出每個符號的視覺邊界 (Visual Padding)。
+2.  **Calculation**: 可據此算出 "物理間距" (Physical Gap)，公式為 `Gap = TargetVisualGap - IconRightPadding - TextLeftPadding`，可能是負值 (代表 Bounding Box 重疊) 但視覺上像素不重疊。
+
+> 註：目前 `drawTopDataFields()` 採用固定的 `iconGap`，並未套用上述視覺間距公式。`DotMatrix` 仍保留 padding 查詢介面，若要恢復動態間距可直接使用。
 
 ---
 
 ## 5. 開發者指南 (Developer Guide)
 
-### 如何新增一個圖示?
-1.  在 `resources/json/patterns.json` 的 `icons` 陣列中新增 0/1 矩陣。
-2.  在 `core/source/managers/DataManager.mc` 定義新的數據類型 ID。
-3.  在 `core/source/components/DataFieldElement.mc` 新增對應 ID 的數據獲取邏輯。
+### 如何新增一個圖示 / 數據欄位?
+1.  在 `resources/json/patterns.json` 的 `icons` 陣列中新增 0/1 矩陣，並重新執行 `python3 json2fnt.py` 以重建字型資源。
+2.  在 `core/source/managers/DataManager.mc` 定義新的數據類型 ID：新增數據獲取邏輯，並在 `getFormattedValue()` 加上對應分支。
+3.  欄位會由 `ThemeRenderer.drawTopDataFields()` 自動依設定的位置 (0=TL, 1=MidL, 2=TR, 3=MidR) 繪製。
 
 ### 如何調整點的大小?
 *   修改 `source/styles/dot_matrix/ThemeRenderer.mc` 中的 `SIZE_LARGE` 或 `SIZE_SMALL` 常數。

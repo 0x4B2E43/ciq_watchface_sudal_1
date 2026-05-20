@@ -83,11 +83,9 @@ class IconPositionMenu extends WatchUi.Menu2 {
     function initialize() {
         Menu2.initialize({:title=>"Icon Pos"});
         addItem(new WatchUi.MenuItem("Top Left", null, "IconColorTopLeft", null));
-        addItem(new WatchUi.MenuItem("Top Center", null, "IconColorTopCenter", null));
+        addItem(new WatchUi.MenuItem("Mid Left", null, "IconColorTopMidLeft", null));
+        addItem(new WatchUi.MenuItem("Mid Right", null, "IconColorTopMidRight", null));
         addItem(new WatchUi.MenuItem("Top Right", null, "IconColorTopRight", null));
-        addItem(new WatchUi.MenuItem("Bottom Left", null, "IconColorBottomLeft", null));
-        addItem(new WatchUi.MenuItem("Bottom Center", null, "IconColorBottomCenter", null));
-        addItem(new WatchUi.MenuItem("Bottom Right", null, "IconColorBottomRight", null));
     }
 }
 
@@ -150,6 +148,8 @@ class DataFieldsMenu extends WatchUi.Menu2 {
         var settings = Core.SettingsManager.getInstance();
         
         addItem(new WatchUi.MenuItem("Top Left", getLabel(settings.dataFieldTopLeft), "DataFieldTopLeft", null));
+        addItem(new WatchUi.MenuItem("Mid Left", getLabel(settings.dataFieldTopMidLeft), "DataFieldTopMidLeft", null));
+        addItem(new WatchUi.MenuItem("Mid Right", getLabel(settings.dataFieldTopMidRight), "DataFieldTopMidRight", null));
         addItem(new WatchUi.MenuItem("Top Right", getLabel(settings.dataFieldTopRight), "DataFieldTopRight", null));
     }
     
