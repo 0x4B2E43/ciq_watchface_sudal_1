@@ -318,9 +318,9 @@ module Core {
     function getFormattedValue(dataType as Number, batteryMode as Number) as String {
         if (dataType == DataFieldType.BATTERY) {
             if (batteryMode == BatteryMode.DAYS) {
-                return batteryInDays.format("%03dD"); // literal 'D' in format string, no concat temporary
+                return batteryInDays.format("%03d") + "D"; // format() takes a bare specifier only; concat the suffix
             }
-            return battery.format("%03d%%"); // '%%' -> literal '%', avoids concat temporary
+            return battery.format("%03d") + "%";
         }
         else if (dataType == DataFieldType.STEPS) { return steps.format("%03d"); }
         else if (dataType == DataFieldType.CALORIES) { return calories.format("%03d"); }

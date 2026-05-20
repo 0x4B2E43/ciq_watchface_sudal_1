@@ -321,7 +321,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         var dowIndex = ((localNow / 86400) + 3) % 7;
 
         var info = Gregorian.info(now, Time.FORMAT_SHORT);
-        var dayStr = info.day.format("/%02d"); // prefix in format string to avoid per-frame "/" concat
+        var dayStr = info.day.format("%02d"); // format() takes a bare specifier only; the "/" is prepended at draw time
         var monthStr = MONTHS_STR[info.month - 1];
         var dowStr = DAYS_STR[dowIndex];
 
@@ -338,8 +338,8 @@ class ThemeRenderer extends Core.BaseRenderer {
         // 1. Month (Above H1, Right Aligned)
         dc.drawText(xH1_Right, headerY, _fontAZ, monthStr, Graphics.TEXT_JUSTIFY_RIGHT);
 
-        // 2. Date (Above H2, Right Aligned) - dayStr already carries the "/" prefix
-        dc.drawText(xH2_Right, headerY, _fontAZ, dayStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        // 2. Date (Above H2, Right Aligned)
+        dc.drawText(xH2_Right, headerY, _fontAZ, "/" + dayStr, Graphics.TEXT_JUSTIFY_RIGHT);
 
         // 3. Day of Week (Above M1, Right Aligned)
         dc.drawText(xM1_Right, headerY, _fontAZ, dowStr, Graphics.TEXT_JUSTIFY_RIGHT);
