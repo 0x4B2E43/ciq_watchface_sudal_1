@@ -90,18 +90,18 @@ module Core {
         // ============================================
         private function getProgressValue() as Float {
             var dataType = _settings.bottomBarData;
-            
-            if (dataType == 0) {
+
+            if (dataType == BottomBarType.BATTERY) {
                 return _dataManager.battery / 100.0;
-            } else if (dataType == 1) { // Steps
+            } else if (dataType == BottomBarType.STEPS) {
                 if (_dataManager.stepGoal == 0) { return 0.0; }
                 return _dataManager.steps.toFloat() / _dataManager.stepGoal;
-            } else if (dataType == 2) { // Floors
+            } else if (dataType == BottomBarType.FLOORS) {
                 if (_dataManager.floorsClimbedGoal == 0) { return 0.0; }
                 return _dataManager.floorsClimbed.toFloat() / _dataManager.floorsClimbedGoal;
-            } else if (dataType == 3) { // Calories
+            } else if (dataType == BottomBarType.CALORIES) {
                 return _dataManager.calories.toFloat() / 3000.0;
-            } else if (dataType == 4) { // Active Minutes
+            } else if (dataType == BottomBarType.ACTIVE_MINUTES) {
                  if (_dataManager.activeMinutesWeekGoal == 0) { return 0.0; }
                 return _dataManager.activeMinutesDay.toFloat() / _dataManager.activeMinutesWeekGoal;
             }

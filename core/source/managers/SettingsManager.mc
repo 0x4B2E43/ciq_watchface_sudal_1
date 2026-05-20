@@ -168,28 +168,28 @@ module Core {
     // position: 0=TL, 2=TR
     // Returns the color value, or -1 if should use default foreground color
     function getIconColor(position as Number) as Number {
-        if (position == 0) { return iconColorTopLeft; }
-        else if (position == 1) { return iconColorTopMidLeft; }
-        else if (position == 2) { return iconColorTopRight; }
-        else if (position == 3) { return iconColorTopMidRight; }
+        if (position == Position.TOP_LEFT) { return iconColorTopLeft; }
+        else if (position == Position.MID_LEFT) { return iconColorTopMidLeft; }
+        else if (position == Position.TOP_RIGHT) { return iconColorTopRight; }
+        else if (position == Position.MID_RIGHT) { return iconColorTopMidRight; }
         return -1;
     }
 
     // Helper to determine which data field to show
     // position: 0=TL, 2=TR
     function getDataFieldType(position as Number, isNight as Boolean) as Number {
-        var dayType = 4; // Default None
+        var dayType = DataFieldType.NONE; // Default None
         var nightType = -1; // Default Same as Day
 
-        if (position == 0) { dayType = dataFieldTopLeft; }
-        else if (position == 1) { dayType = dataFieldTopMidLeft; }
-        else if (position == 2) { dayType = dataFieldTopRight; }
-        else if (position == 3) { dayType = dataFieldTopMidRight; }
-        
-        if (position == 0) { nightType = dataFieldTopLeftNight; }
-        else if (position == 1) { nightType = dataFieldTopMidLeftNight; }
-        else if (position == 2) { nightType = dataFieldTopRightNight; }
-        else if (position == 3) { nightType = dataFieldTopMidRightNight; }
+        if (position == Position.TOP_LEFT) { dayType = dataFieldTopLeft; }
+        else if (position == Position.MID_LEFT) { dayType = dataFieldTopMidLeft; }
+        else if (position == Position.TOP_RIGHT) { dayType = dataFieldTopRight; }
+        else if (position == Position.MID_RIGHT) { dayType = dataFieldTopMidRight; }
+
+        if (position == Position.TOP_LEFT) { nightType = dataFieldTopLeftNight; }
+        else if (position == Position.MID_LEFT) { nightType = dataFieldTopMidLeftNight; }
+        else if (position == Position.TOP_RIGHT) { nightType = dataFieldTopRightNight; }
+        else if (position == Position.MID_RIGHT) { nightType = dataFieldTopMidRightNight; }
 
         // Free Version: Always return Day Type
         if (!isPremium) {

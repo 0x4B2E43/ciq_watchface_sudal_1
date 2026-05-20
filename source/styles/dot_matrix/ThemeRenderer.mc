@@ -29,8 +29,6 @@ class ThemeRenderer extends Core.BaseRenderer {
     private var _fontAZ;
     private var _loadedShape as Number = -1; // shape whose fonts are currently resident (-1 = none)
 
-    private var _shape as Number = 1; // 0: Circle, 1: Square
-
     // Pre-allocated constant tables and scratch buffers. These live for the
     // renderer's lifetime so the per-frame draw path (drawTime ->
     // drawTopDataFields/drawHeaderInfo) never allocates inside onUpdate.
@@ -47,8 +45,8 @@ class ThemeRenderer extends Core.BaseRenderer {
 
         // FontAZ is shape-independent; load it once.
         _fontAZ = WatchUi.loadResource(Rez.Fonts.FontAZ);
-        // Load the shape-specific fonts for the default shape only.
-        loadFontsForShape(_shape);
+        // Load the shape-specific fonts for the default shape only (square).
+        loadFontsForShape(Core.DotShape.SQUARE);
 
         _dotDigit = new Core.DotDigit();
 
@@ -65,7 +63,6 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
 
     function setShape(shape as Number) as Void {
-        _shape = shape;
         loadFontsForShape(shape); // swap resident fonts only when the shape actually changes
     }
 
@@ -73,7 +70,7 @@ class ThemeRenderer extends Core.BaseRenderer {
     // the previous set by dropping its references. No-op if already loaded.
     private function loadFontsForShape(shape as Number) as Void {
         if (shape == _loadedShape) { return; }
-        if (shape == 1) { // Square
+        if (shape == Core.DotShape.SQUARE) { // Square
             _fontXL = WatchUi.loadResource(Rez.Fonts.FontXLSquare);
             _fontLarge = WatchUi.loadResource(Rez.Fonts.FontLargeSquare);
             _fontSmall = WatchUi.loadResource(Rez.Fonts.FontSmallSquare);
@@ -346,11 +343,11 @@ class ThemeRenderer extends Core.BaseRenderer {
         dc.drawText(xM1_Right, headerY, _fontAZ, dowStr, Graphics.TEXT_JUSTIFY_RIGHT);
 
         // 4. Secondary Display (Above M2, Right Aligned)
-        if (secondaryDisplay == 0) {
+        if (secondaryDisplay == Core.SecondaryDisplay.SECONDS) {
             dc.drawText(xM2_Right, headerY, _fontAZ, sStr, Graphics.TEXT_JUSTIFY_RIGHT);
-        } else if (secondaryDisplay == 1 && suffix != null) {
+        } else if (secondaryDisplay == Core.SecondaryDisplay.AMPM && suffix != null) {
             dc.drawText(xM2_Right, headerY, _fontAZ, suffix, Graphics.TEXT_JUSTIFY_RIGHT);
-        } else if (secondaryDisplay == 2) {
+        } else if (secondaryDisplay == Core.SecondaryDisplay.YEAR) {
             var yearStr = (info.year % 100).format("%02d");
             dc.drawText(xM2_Right, headerY, _fontAZ, yearStr, Graphics.TEXT_JUSTIFY_RIGHT);
         }

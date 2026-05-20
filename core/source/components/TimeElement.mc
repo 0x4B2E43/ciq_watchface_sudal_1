@@ -28,7 +28,7 @@ module Core {
         
         // Hide seconds in Low Power Mode to prevent static seconds
         if (BurnInManager.getInstance().isLowPower()) {
-            secondaryDisplay = 3; // None
+            secondaryDisplay = SecondaryDisplay.NONE;
         }
 
         if (!is24Hour) {

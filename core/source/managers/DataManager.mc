@@ -326,32 +326,31 @@ module Core {
     // ============================================
     // getFormattedValue - Unified Data Formatting
     // ============================================
-    // DataFieldType: 0=Battery, 1=Steps, 2=Calories, 3=HR, 4=None, 5=Pressure, 
-    //                7=PulseOx, 8=BodyBattery, 9=VO2Max, 10=HRV, 11=Stress, 12=Floors
+    // See Core.DataFieldType for the id->meaning mapping.
     function getFormattedValue(dataType as Number, batteryMode as Number) as String {
-        if (dataType == 0) {
-            if (batteryMode == 1) {
+        if (dataType == DataFieldType.BATTERY) {
+            if (batteryMode == BatteryMode.DAYS) {
                 return batteryInDays.format("%03dD"); // literal 'D' in format string, no concat temporary
             }
             return battery.format("%03d%%"); // '%%' -> literal '%', avoids concat temporary
         }
-        else if (dataType == 1) { return steps.format("%03d"); }
-        else if (dataType == 2) { return calories.format("%03d"); }
-        else if (dataType == 3) { return heartRate.format("%03d"); }
-        else if (dataType == 4) { return activeMinutesDay.format("%d"); }
-        else if (dataType == 5) { 
-            if (pressure != null) { 
-                return (pressure / 100).format("%d"); 
+        else if (dataType == DataFieldType.STEPS) { return steps.format("%03d"); }
+        else if (dataType == DataFieldType.CALORIES) { return calories.format("%03d"); }
+        else if (dataType == DataFieldType.HEART_RATE) { return heartRate.format("%03d"); }
+        else if (dataType == DataFieldType.NONE) { return ""; } // None renders nothing (previously leaked active-minutes)
+        else if (dataType == DataFieldType.PRESSURE) {
+            if (pressure != null) {
+                return (pressure / 100).format("%d");
             }
-            return "--"; 
+            return "--";
         }
-        else if (dataType == 7) { return pulseOx.format("%d"); }
-        else if (dataType == 8) { return bodyBattery.format("%d"); }
-        else if (dataType == 9) { return vo2Max.format("%d"); }
-        else if (dataType == 10) { return hrvStatus.format("%d"); }
-        else if (dataType == 11) { return stress.format("%d"); }
-        else if (dataType == 12) { return floorsClimbed.format("%d"); }
-        
+        else if (dataType == DataFieldType.PULSE_OX) { return pulseOx.format("%d"); }
+        else if (dataType == DataFieldType.BODY_BATTERY) { return bodyBattery.format("%d"); }
+        else if (dataType == DataFieldType.VO2_MAX) { return vo2Max.format("%d"); }
+        else if (dataType == DataFieldType.HRV) { return hrvStatus.format("%d"); }
+        else if (dataType == DataFieldType.STRESS) { return stress.format("%d"); }
+        else if (dataType == DataFieldType.FLOORS) { return floorsClimbed.format("%d"); }
+
         return "";
     }
 }

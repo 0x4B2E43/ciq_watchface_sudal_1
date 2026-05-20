@@ -66,9 +66,11 @@ module Core {
         const WARM_GREY = 0xA9A9A9;
     }
 
-    // Data Field Position
+    // Data Field Position (4 anchors above the time: H1/H2/M1/M2)
     module Position {
         const TOP_LEFT = 0;
+        const MID_LEFT = 1;
         const TOP_RIGHT = 2;
+        const MID_RIGHT = 3;
     }
 }
