@@ -80,17 +80,10 @@ class MainLayoutDrawable extends WatchUi.Drawable {
             calculateLayout(dc);
         }
 
-        // 4. Update Burn-in Offset (Only in Low Power)
-        var burnInManager = Core.BurnInManager.getInstance();
-        if (burnInManager.isLowPower()) {
-            burnInManager.updateOffsets();
-        }
-
         if (_renderer != null) {
-            // Apply Offsets
-            var offsets = burnInManager.getOffsets();
-            var drawX = _centerX + offsets[0];
-            var drawY = _centerY + offsets[1];
+            // Burn-in pixel-shifting is handled by Garmin OS; no manual offset.
+            var drawX = _centerX as Number;
+            var drawY = _centerY as Number;
 
             // --- 1. Draw Time (Center) ---
             if (_timeElement != null) {

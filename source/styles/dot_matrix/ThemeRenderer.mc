@@ -10,7 +10,7 @@ import Core;
 class ThemeRenderer extends Core.BaseRenderer {
 
 
-    private var _dotMatrix as DotMatrix;
+    private var _color as Number = Graphics.COLOR_WHITE; // current foreground color (was held by DotMatrix)
     private var _dotDigit as Core.DotDigit?;
 
     // Size Definitions
@@ -44,8 +44,6 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     function initialize() {
         BaseRenderer.initialize();
-        // Default init
-        _dotMatrix = new DotMatrix(8, 2, Graphics.COLOR_WHITE);
 
         // FontAZ is shape-independent; load it once.
         _fontAZ = WatchUi.loadResource(Rez.Fonts.FontAZ);
@@ -63,13 +61,12 @@ class ThemeRenderer extends Core.BaseRenderer {
     }
 
     function setColor(color as Number) as Void {
-        _dotMatrix.setColor(color);
+        _color = color;
     }
 
     function setShape(shape as Number) as Void {
         _shape = shape;
         loadFontsForShape(shape); // swap resident fonts only when the shape actually changes
-        _dotMatrix.setShape(shape); // Keep DotMatrix in sync for legacy/fallback
     }
 
     // Load (or swap to) the XL/Large/Small fonts for the given shape, releasing
@@ -307,7 +304,7 @@ class ThemeRenderer extends Core.BaseRenderer {
                 }
 
                 var centerY = (dataY + (smallFontHeight / 2)).toNumber();
-                drawDigitBlock(dc, blockX + iconWidth + iconGap, centerY, _fieldStrs[i], fontSmall, inactiveColor, _dotMatrix._color, :small);
+                drawDigitBlock(dc, blockX + iconWidth + iconGap, centerY, _fieldStrs[i], fontSmall, inactiveColor, _color, :small);
             }
         }
     }
@@ -337,7 +334,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         var xM1_Right = startX_Min + wOneDigit;
         var xM2_Right = startX + mainTimeWidth; // right edge
 
-        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
 
         // 1. Month (Above H1, Right Aligned)
         dc.drawText(xH1_Right, headerY, _fontAZ, monthStr, Graphics.TEXT_JUSTIFY_RIGHT);
@@ -368,15 +365,15 @@ class ThemeRenderer extends Core.BaseRenderer {
         var currentX = startX;
 
         // Draw Hours
-        drawDigitBlock(dc, currentX, y, hStr, font, inactiveColor, _dotMatrix._color, size);
+        drawDigitBlock(dc, currentX, y, hStr, font, inactiveColor, _color, size);
         currentX += visualWH + gap;
 
         // Draw Colon
-        drawDigitBlock(dc, currentX, y, ":", font, inactiveColor, _dotMatrix._color, size);
+        drawDigitBlock(dc, currentX, y, ":", font, inactiveColor, _color, size);
         currentX += visualWC + gap;
 
         // Draw Minutes
-        drawDigitBlock(dc, currentX, y, mStr, font, inactiveColor, _dotMatrix._color, size);
+        drawDigitBlock(dc, currentX, y, mStr, font, inactiveColor, _color, size);
     }
 
     // Helper to draw a string of digits with background
@@ -409,7 +406,7 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     function drawCenteredText(dc as Dc, x as Number, y as Number, text as String, size as Symbol) as Void {
         var font = getFont(size);
-        var activeColor = _dotMatrix._color;
+        var activeColor = _color;
         var inactiveColor = Core.Colors.INACTIVE;
 
         var width = dc.getTextWidthInPixels(text, font);
@@ -443,7 +440,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Map iconId to cached Private Use Area glyph (0xE000 + iconId)
         var iconChar = iconCharFor(iconId);
 
-        dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(_color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
