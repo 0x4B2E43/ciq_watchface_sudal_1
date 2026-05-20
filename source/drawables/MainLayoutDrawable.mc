@@ -5,7 +5,6 @@ import Toybox.Lang;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.Math;
-import Toybox.Math;
 import Core;
 
 class MainLayoutDrawable extends WatchUi.Drawable {
@@ -39,25 +38,16 @@ class MainLayoutDrawable extends WatchUi.Drawable {
     }
 
     function calculateLayout(dc as Dc) as Void {
-        System.println("[DEBUG] calculateLayout Start");
         _width = dc.getWidth();
         var height = dc.getHeight();
-        
-        if (_renderer == null) {
-            System.println("[DEBUG] Error: _renderer is null");
-            return;
-        }
-        if (_timeElement == null) {
-            System.println("[DEBUG] Error: TimeElement is null");
+
+        if (_renderer == null || _timeElement == null) {
             return;
         }
 
-        // Center Vertically
-        // User requested Time to be vertically centered on the screen
+        // Center on screen (time is vertically centered per design).
         _centerY = height / 2;
         _centerX = _width / 2;
-        
-        System.println("[DEBUG] calculateLayout End. Center: " + _centerX + "," + _centerY);
     }
 
     function draw(dc as Dc) as Void {

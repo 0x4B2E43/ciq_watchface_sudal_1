@@ -142,7 +142,7 @@ module Core {
             Application.Properties.setValue(key, value);
             loadSettings(); // Reload to update cache and version
         } catch (e) {
-            System.println("Error saving setting: " + key);
+            // Swallow: a failed property write is non-fatal; cache keeps last good value.
         }
     }
 
