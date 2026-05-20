@@ -21,13 +21,13 @@ class ThemeRenderer extends Core.BaseRenderer {
     private const SIZE_SMALL = [2, 1];  // Status/Suffix/Data/Date
     private const SIZE_LINES = [2, 1];  // Lines
 
-    private var _fontXLCircle;
-    private var _fontXLSquare;
-    private var _fontLargeCircle;
-    private var _fontLargeSquare;
-    private var _fontSmallCircle;
-    private var _fontSmallSquare;
+    // Only the fonts for the currently-selected shape are kept resident,
+    // roughly halving font RAM vs. loading both the circle and square sets.
+    private var _fontXL;
+    private var _fontLarge;
+    private var _fontSmall;
     private var _fontAZ;
+    private var _loadedShape as Number = -1; // shape whose fonts are currently resident (-1 = none)
 
     private var _shape as Number = 1; // 0: Circle, 1: Square
 
@@ -47,15 +47,11 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Default init
         _dotMatrix = new DotMatrix(8, 2, Graphics.COLOR_WHITE);
         
-        // Load Custom Fonts
-        _fontXLCircle = WatchUi.loadResource(Rez.Fonts.FontXLCircle);
-        _fontXLSquare = WatchUi.loadResource(Rez.Fonts.FontXLSquare);
-        _fontLargeCircle = WatchUi.loadResource(Rez.Fonts.FontLargeCircle);
-        _fontLargeSquare = WatchUi.loadResource(Rez.Fonts.FontLargeSquare);
-        _fontSmallCircle = WatchUi.loadResource(Rez.Fonts.FontSmallCircle);
-        _fontSmallSquare = WatchUi.loadResource(Rez.Fonts.FontSmallSquare);
+        // FontAZ is shape-independent; load it once.
         _fontAZ = WatchUi.loadResource(Rez.Fonts.FontAZ);
-        
+        // Load the shape-specific fonts for the default shape only.
+        loadFontsForShape(_shape);
+
         _dotDigit = new Core.DotDigit();
 
         // Build the icon glyph cache once (ids 0..14 map to PUA 0xE000+),
@@ -72,19 +68,31 @@ class ThemeRenderer extends Core.BaseRenderer {
     
     function setShape(shape as Number) as Void {
         _shape = shape;
+        loadFontsForShape(shape); // swap resident fonts only when the shape actually changes
         _dotMatrix.setShape(shape); // Keep DotMatrix in sync for legacy/fallback
     }
-    
-    // Helper to get correct font based on size and shape
+
+    // Load (or swap to) the XL/Large/Small fonts for the given shape, releasing
+    // the previous set by dropping its references. No-op if already loaded.
+    private function loadFontsForShape(shape as Number) as Void {
+        if (shape == _loadedShape) { return; }
+        if (shape == 1) { // Square
+            _fontXL = WatchUi.loadResource(Rez.Fonts.FontXLSquare);
+            _fontLarge = WatchUi.loadResource(Rez.Fonts.FontLargeSquare);
+            _fontSmall = WatchUi.loadResource(Rez.Fonts.FontSmallSquare);
+        } else { // Circle
+            _fontXL = WatchUi.loadResource(Rez.Fonts.FontXLCircle);
+            _fontLarge = WatchUi.loadResource(Rez.Fonts.FontLargeCircle);
+            _fontSmall = WatchUi.loadResource(Rez.Fonts.FontSmallCircle);
+        }
+        _loadedShape = shape;
+    }
+
+    // Helper to get correct font based on size (shape is already baked into the resident set)
     public function getFont(size as Symbol) {
-        if (size == :xl) {
-            return (_shape == 1) ? _fontXLSquare : _fontXLCircle;
-        }
-        if (size == :small) {
-            return (_shape == 1) ? _fontSmallSquare : _fontSmallCircle;
-        }
-        // Default to Large
-        return (_shape == 1) ? _fontLargeSquare : _fontLargeCircle;
+        if (size == :xl) { return _fontXL; }
+        if (size == :small) { return _fontSmall; }
+        return _fontLarge; // Default to Large
     }
 
     // ...existing code...
