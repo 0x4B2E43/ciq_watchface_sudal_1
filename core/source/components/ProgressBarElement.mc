@@ -13,6 +13,9 @@ module Core {
         private var _settings as SettingsManager;
         private var _dataManager as DataManager;
 
+        // Constant label table, allocated once (avoids per-frame allocation in the draw path).
+        private const LABELS = ["BATT", "STEP", "FLR", "CAL", "ACT"];
+
         function initialize(renderer as BaseRenderer) {
             _renderer = renderer;
             _settings = SettingsManager.getInstance();
@@ -114,10 +117,9 @@ module Core {
         private function drawProgressLabel(dc as Dc, centerX as Number, centerY as Number, radius as Float, barWidth as Number) as Void {
             
             var dataType = _settings.bottomBarData;
-            var labels = ["BATT", "STEP", "FLR", "CAL", "ACT"];
             var label = "";
-            if (dataType >= 0 && dataType < labels.size()) {
-                label = labels[dataType];
+            if (dataType >= 0 && dataType < LABELS.size()) {
+                label = LABELS[dataType];
             }
             
             var valueStr = getProgressValueString(dataType);

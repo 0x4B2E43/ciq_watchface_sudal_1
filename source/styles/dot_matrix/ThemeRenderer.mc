@@ -31,6 +31,17 @@ class ThemeRenderer extends Core.BaseRenderer {
 
     private var _shape as Number = 1; // 0: Circle, 1: Square
 
+    // Pre-allocated constant tables and scratch buffers. These live for the
+    // renderer's lifetime so the per-frame draw path (drawTime ->
+    // drawTopDataFields/drawHeaderInfo) never allocates inside onUpdate.
+    private const DAYS_STR = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    private const MONTHS_STR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    private var _iconChars as Array<String>;                     // iconId -> private-use-area glyph string
+    private var _anchors as Array<Number> = [0, 0, 0, 0];        // H1/H2/M1/M2 x-positions, mutated each frame
+    private var _fieldStrs as Array<String> = ["", "", "", ""];  // formatted data-field values
+    private var _fieldIcons as Array<Number> = [0, 0, 0, 0];     // data-field icon ids
+    private var _fieldColors as Array<Number> = [0, 0, 0, 0];    // data-field icon colors
+
     function initialize() {
         BaseRenderer.initialize();
         // Default init
@@ -46,6 +57,13 @@ class ThemeRenderer extends Core.BaseRenderer {
         _fontAZ = WatchUi.loadResource(Rez.Fonts.FontAZ);
         
         _dotDigit = new Core.DotDigit();
+
+        // Build the icon glyph cache once (ids 0..14 map to PUA 0xE000+),
+        // so drawIcon/drawBatteryBar never build a String per frame.
+        _iconChars = new [15] as Array<String>;
+        for (var i = 0; i < 15; i++) {
+            _iconChars[i] = (0xE000 + i).toChar().toString();
+        }
     }
 
     function setColor(color as Number) as Void {
@@ -333,14 +351,17 @@ class ThemeRenderer extends Core.BaseRenderer {
         var wM1 = dc.getTextWidthInPixels(mStr.substring(0, 1), font);
         var xM2 = xM1 + wM1;
         
-        var anchors = [xH1, xH2, xM1, xM2];
+        _anchors[0] = xH1;
+        _anchors[1] = xH2;
+        _anchors[2] = xM1;
+        _anchors[3] = xM2;
 
         // 1. Draw Data Fields (Top) - Re-ordered call to use anchors
         // Note: moved down because we need anchors calculated from time layout
         // But wait, TopDataFields draws ABOVE time.
         // We can explicitly calculate anchors first, then draw top fields, then draw time.
         
-        drawTopDataFields(dc, topLineY, anchors);
+        drawTopDataFields(dc, topLineY, _anchors);
         
         // 2. Draw Top Separator Line
         dc.setColor(Core.Colors.INACTIVE, Graphics.COLOR_TRANSPARENT);
@@ -393,29 +414,30 @@ class ThemeRenderer extends Core.BaseRenderer {
         var inactiveColor = Core.Colors.INACTIVE;
         var fontSmall = getFont(:small);
 
-        // Map data to anchors: [TL, MidL, MidR, TR] -> [H1, H2, M1, M2]
-        var dataStrs = [dataStr1, dataStrMidL, dataStrMidR, dataStr2];
-        var iconIds = [iconId1, iconIdMidL, iconIdMidR, iconId2];
-        var iconColors = [iconColor1, iconColorMidL, iconColorMidR, iconColor2];
-        
+        // Map data to anchors: [TL, MidL, MidR, TR] -> [H1, H2, M1, M2].
+        // Fill pre-allocated scratch buffers instead of allocating per frame.
+        _fieldStrs[0] = dataStr1; _fieldStrs[1] = dataStrMidL; _fieldStrs[2] = dataStrMidR; _fieldStrs[3] = dataStr2;
+        _fieldIcons[0] = iconId1; _fieldIcons[1] = iconIdMidL; _fieldIcons[2] = iconIdMidR; _fieldIcons[3] = iconId2;
+        _fieldColors[0] = iconColor1; _fieldColors[1] = iconColorMidL; _fieldColors[2] = iconColorMidR; _fieldColors[3] = iconColor2;
+
         for (var i = 0; i < 4; i++) {
             if (i >= anchors.size()) { break; }
             var anchorX = anchors[i];
-            
-            if (!dataStrs[i].equals("")) {
-                var iconWidth = getIconWidth(iconIds[i], :small);
-                
+
+            if (!_fieldStrs[i].equals("")) {
+                var iconWidth = getIconWidth(_fieldIcons[i], :small);
+
                 // Align Left: Icon starts at anchorX
                 var blockX = anchorX;
-                
-                if (iconColors[i] != -1) {
-                    drawIconWithColor(dc, blockX, dataY, iconIds[i], :small, iconColors[i]);
+
+                if (_fieldColors[i] != -1) {
+                    drawIconWithColor(dc, blockX, dataY, _fieldIcons[i], :small, _fieldColors[i]);
                 } else {
-                    drawIcon(dc, blockX, dataY, iconIds[i], :small);
+                    drawIcon(dc, blockX, dataY, _fieldIcons[i], :small);
                 }
-                
+
                 var centerY = (dataY + (smallFontHeight / 2)).toNumber();
-                drawDigitBlock(dc, blockX + iconWidth + iconGap, centerY, dataStrs[i], fontSmall, inactiveColor, _dotMatrix._color, :small);
+                drawDigitBlock(dc, blockX + iconWidth + iconGap, centerY, _fieldStrs[i], fontSmall, inactiveColor, _dotMatrix._color, :small);
             }
         }
     }
@@ -432,13 +454,10 @@ class ThemeRenderer extends Core.BaseRenderer {
         var localNow = now.value() + clockTime.timeZoneOffset;
         var dowIndex = (localNow / 86400) % 7;
         
-        var daysStr = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-        var monthsStr = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        
         var info = Gregorian.info(now, Time.FORMAT_SHORT);
-        var dayStr = info.day.format("%02d");
-        var monthStr = monthsStr[info.month - 1];
-        var dowStr = daysStr[dowIndex];
+        var dayStr = info.day.format("/%02d"); // prefix in format string to avoid per-frame "/" concat
+        var monthStr = MONTHS_STR[info.month - 1];
+        var dowStr = DAYS_STR[dowIndex];
         
         // Calculate X positions for alignment
         var wOneDigit = dc.getTextWidthInPixels("0", font) - spacing;
@@ -454,8 +473,8 @@ class ThemeRenderer extends Core.BaseRenderer {
         // 1. Month (Above H1, Right Aligned)
         dc.drawText(xH1_Right, headerY, _fontAZ, monthStr, Graphics.TEXT_JUSTIFY_RIGHT);
         
-        // 2. Date (Above H2, Right Aligned)
-        dc.drawText(xH2_Right, headerY, _fontAZ, "/" + dayStr, Graphics.TEXT_JUSTIFY_RIGHT);
+        // 2. Date (Above H2, Right Aligned) - dayStr already carries the "/" prefix
+        dc.drawText(xH2_Right, headerY, _fontAZ, dayStr, Graphics.TEXT_JUSTIFY_RIGHT);
         
         // 3. Day of Week (Above M1, Right Aligned)
         dc.drawText(xM1_Right, headerY, _fontAZ, dowStr, Graphics.TEXT_JUSTIFY_RIGHT);
@@ -613,16 +632,25 @@ class ThemeRenderer extends Core.BaseRenderer {
     function drawIcon(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol) as Void {
         // Use Font for Icons
         var font = getFont(size);
-        // Map iconId to Unicode Private Use Area (0xE000 + iconId)
-        var iconChar = (0xE000 + iconId).toChar().toString();
-        
+        // Map iconId to cached Private Use Area glyph (0xE000 + iconId)
+        var iconChar = iconCharFor(iconId);
+
         dc.setColor(_dotMatrix._color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, font, iconChar, Graphics.TEXT_JUSTIFY_LEFT);
     }
 
+    // Return the cached glyph string for an icon id, falling back to an
+    // on-the-fly build only for ids outside the pre-built cache range.
+    private function iconCharFor(iconId as Number) as String {
+        if (iconId >= 0 && iconId < _iconChars.size()) {
+            return _iconChars[iconId];
+        }
+        return (0xE000 + iconId).toChar().toString();
+    }
+
     function drawIconWithColor(dc as Dc, x as Number, y as Number, iconId as Number, size as Symbol, color as Number) as Void {
         var font = getFont(size);
-        var iconChar = (0xE000 + iconId).toChar().toString();
+        var iconChar = iconCharFor(iconId);
         
         // Use specific color for this icon
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
@@ -664,7 +692,7 @@ class ThemeRenderer extends Core.BaseRenderer {
         // Use the new 3x2 Icon (Index 13)
         var iconId = 13;
         var font = getFont(size);
-        var iconChar = (0xE000 + iconId).toChar().toString();
+        var iconChar = iconCharFor(iconId);
         
         // Get width of one segment
         var segmentWidth = getIconWidth(iconId, size);
